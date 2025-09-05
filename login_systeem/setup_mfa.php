@@ -23,7 +23,7 @@ if ($userId <= 0) {
     exit;
 }
 
-$tfa = new TwoFactorAuth('Login JM');
+$tfa = new TwoFactorAuth('Zorg & Welzijn');
 $secret = $_SESSION['mfa_secret'] ?? '';
 
 // Generate a new secret and display QR if not already done

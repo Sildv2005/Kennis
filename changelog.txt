@@ -1,0 +1,7 @@
+Title: Small changes
+
+Changes:
+- For connect.php
+- - Changed user and password to login_systeem
+- - Removed dotenv related stuff
+- Changed TwoFactorAuth name to study name (Zorg & Welzijn)
