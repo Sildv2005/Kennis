@@ -1,9 +1,9 @@
 <?php
 
 $host = 'localhost';  // Server IP address or hostname
-$db = 'login_system';         // Updated database name
-$user = 'login_system';
-$pass = 'login_system';
+$db = 'login_systeem';         // Updated database name
+$user = 'login_systeem';
+$pass = 'login_systeem';
 $charset = 'utf8mb4';
 
 // Debug output - Uncomment if needed for debugging

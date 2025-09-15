@@ -32,7 +32,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 if ($registerWithMfa) {
                     header("Location: setup_mfa.php");
                 } else {
-                    header("Location: login.php");
+                    header("Location: profile.php");
                 }
                 exit();
             } else {

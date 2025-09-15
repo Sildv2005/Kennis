@@ -1,16 +1,11 @@
 <?php
 require 'connect.php';
-require '/var/www/vendor/autoload.php';
+require './vendor/autoload.php';
 use RobThree\Auth\TwoFactorAuth;
 
 session_start();
 
 $message = '';
-
-// Capture time zone from POST data and store it in the session
-if (isset($_POST['timezone'])) {
-    $_SESSION['timezone'] = $_POST['timezone'];
-}
 
 // Rate Limiting Check
 if (isset($_SESSION['login_attempts']) && $_SESSION['login_attempts'] >= 5) {
@@ -26,7 +21,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['login'])) {
     $password = $_POST['password'] ?? '';
     $mfa_code = $_POST['mfa_code'] ?? ''; // MFA code input by user
     $hashed_password = password_hash($password, PASSWORD_DEFAULT); // Hashing the password for logging
-    // $ip_address = getUserIP(); // Ensure getUserIP() function is defined
 
     // Check login credentials
     $stmt = runQuery("SELECT id, username, password, mfa_secret FROM user_info WHERE username = ? OR email = ? OR phone = ?", "sss", $login, $login, $login);
@@ -45,7 +39,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['login'])) {
                         $_SESSION['username'] = $user['username'];
                         $_SESSION['user_id'] = $user['id'];
                         session_regenerate_id(true);
-                        header("Location: index.php");
+                        header("Location: profile.php");
                         exit();
                     }
                 } else {
@@ -57,7 +51,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['login'])) {
                 $_SESSION['user_id'] = $user['id'];
 		$_SESSION['email'] = $user['email'];
                 session_regenerate_id(true);
-                header("Location: index.php");
+                header("Location: profile.php");
                 exit();
             }
         } else {
@@ -89,16 +83,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['login'])) {
         Username/Email/Phone: <input type="text" name="login" required><br>
         Password: <input type="password" name="password" required><br>
         MFA Code (if applicable): <input type="text" name="mfa_code"><br>
-        <input type="hidden" id="timezone" name="timezone">
         <input type="submit" value="Login">
     </form>
-
-    <script>
-        // Use JavaScript to capture the user's time zone and insert it into the hidden form field
-        document.getElementById('timezone').value = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    </script>
-
-    <p><a href="password_recovery.php">Forgot your password?</a></p>
     <p>Don't have an account? <a href="register.php">Register here</a></p>
 </body>
 </html>
