@@ -8,4 +8,4 @@ CREATE USER 'login_systeem'@'localhost' IDENTIFIED BY 'login_systeem';
 GRANT ALL PRIVILEGES ON login_systeem.* TO 'login_systeem'@'localhost';
 
 -- Apply changes
-FLUSH PRIVILEGES;ss
+FLUSH PRIVILEGES;
