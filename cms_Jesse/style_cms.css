@@ -1,0 +1,167 @@
+/* =======================
+   Variables / Root
+   ======================= */
+:root {
+    --accent: #E72B76;
+    --bg: #f7f7f8;
+    --card: #fff;
+    --text-muted: #666;
+    --border-light: #ddd;
+}
+
+/* =======================
+   Global Styles
+   ======================= */
+body {
+    margin: 0;
+    font-family: sans-serif;
+    background: var(--bg);
+}
+
+button {
+    background: var(--accent);
+    color: #fff;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.small {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+/* =======================
+   Layout
+   ======================= */
+.container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* =======================
+   Sidebar
+   ======================= */
+.sidebar {
+    width: 220px;
+    padding: 20px;
+    border-right: 1px solid var(--border-light);
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    background: var(--card);
+    overflow-y: auto;
+}
+
+.brand {
+    text-align: center;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 20px;
+}
+
+.brand img {
+    max-width: 180px;
+    height: auto;
+    margin-bottom: 10px;
+}
+
+.nav a {
+    display: block;
+    padding: 8px;
+    text-decoration: none;
+    color: #333;
+    border-radius: 6px;
+}
+
+.nav a:hover {
+    background: #eee;
+}
+
+.nav a.active {
+    background: var(--accent);
+    color: #fff;
+    font-weight: bold;
+}
+
+/* =======================
+   Content / Cards
+   ======================= */
+.content {
+    flex: 1;
+    padding: 20px;
+}
+
+.card {
+    background: var(--card);
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+/* =======================
+   Vragen / Vraagblokken
+   ======================= */
+.vraagblok {
+    margin-bottom: 15px;
+    border-bottom: 1px solid #ccc;
+    padding: 10px 0;
+}
+
+.correct-answer {
+    color: var(--accent);
+    font-weight: bold;
+}
+
+/* =======================
+   Tabellen
+   ======================= */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.table th,
+.table td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: left;
+}
+
+.table th {
+    background-color: #f5f5f5;
+}
+
+/* =======================
+   Paginering
+   ======================= */
+.pagination {
+    margin-top: 15px;
+    text-align: center;
+}
+
+.pagination a {
+    display: inline-block;
+    margin: 0 5px;
+    padding: 5px 10px;
+    text-decoration: none;
+    color: #333;
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.pagination a:hover {
+    background-color: var(--accent);
+    color: white;
+}
+
+.pagination a.active {
+    background-color: var(--accent);
+    color: white;
+    border-color: var(--accent);
+}

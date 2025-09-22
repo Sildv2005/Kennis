@@ -1,0 +1,142 @@
+<?php
+require 'db_connectie.php';
+
+$perPage = 10; 
+$page = isset($_GET['page']) ? max(1, intval($_GET['page'])) : 1;
+$offset = ($page - 1) * $perPage;
+
+// Vraag verwijderen
+if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['delete_questions'])) {
+    $ids = $_POST['qids'] ?? [];
+    if ($ids) {
+        $placeholders = implode(',', array_fill(0,count($ids),'?'));
+        $types = str_repeat('i', count($ids));
+
+        // Antwoorden verwijderen
+        $stmt = $mysqli->prepare("DELETE FROM choices WHERE question_id IN ($placeholders)");
+        $stmt->bind_param($types, ...array_map('intval',$ids));
+        $stmt->execute();
+
+        // Vragen verwijderen
+        $stmt = $mysqli->prepare("DELETE FROM questions WHERE id IN ($placeholders)");
+        $stmt->bind_param($types, ...array_map('intval',$ids));
+        $stmt->execute();
+
+        $msg="Geselecteerde vragen + antwoorden verwijderd.";
+    }
+}
+
+// Totaal aantal vragen
+$totalQuestionsRes = $mysqli->query("SELECT COUNT(*) as total FROM questions");
+$totalQuestions = $totalQuestionsRes->fetch_assoc()['total'];
+$totalPages = ceil($totalQuestions / $perPage);
+
+// Vragen ophalen met LIMIT en OFFSET
+$qsql = "SELECT q.id,q.question_text,c.name as category 
+         FROM questions q 
+         LEFT JOIN categories c ON q.category_id=c.id 
+         ORDER BY q.id DESC
+         LIMIT $perPage OFFSET $offset";
+$vragen = $mysqli->query($qsql)->fetch_all(MYSQLI_ASSOC);
+
+// Antwoorden ophalen
+$antwoorden = [];
+$res = $mysqli->query("SELECT * FROM choices");
+while($row=$res->fetch_assoc()) {
+    $antwoorden[$row['question_id']][]=$row;
+}
+?>
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <title>Kennisquiz CMS</title>
+  <link rel="stylesheet" href="style_cms.css">
+</head>
+<body>
+<div class="container">
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="LOGO_SCB.jpg" alt="Logo">
+      <div>Kennisquiz CMS</div>
+    </div>
+
+    <nav class="nav">
+      <a href="home.html">Home</a> 
+      <a href="#import">XML Import</a>
+      <a href="#view">Vragen inzien</a>
+      <a href="#delete">Vragen verwijderen</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <?php if(!empty($msg)): ?>
+      <div class="card msg-success"><?=$msg?></div>
+    <?php endif; ?>
+
+    <section id="import" class="card">
+      <h3>XML Vragen importeren</h3>
+      <form method="post" action="import_xml.php" enctype="multipart/form-data">
+        <input type="file" name="xmlfile" accept=".xml" required>
+        <button type="submit">Importeer XML</button>
+      </form>
+    </section>
+
+    <section id="view" class="card">
+      <h3>Bestaande vragen</h3>
+      <?php foreach($vragen as $v): ?>
+        <div class="vraagblok">
+          <strong><?=htmlspecialchars($v['question_text'])?></strong> 
+          <span class="small">(Categorie: <?=htmlspecialchars($v['category'])?>)</span>
+          <ul>
+            <?php foreach($antwoorden[$v['id']]??[] as $a): ?>
+              <li class="<?= $a['is_correct'] ? 'correct-answer' : '' ?>">
+                <?=htmlspecialchars($a['choice_text'])?>
+                <?= $a['is_correct'] ? '(correct)' : ''?>
+              </li>
+            <?php endforeach; ?>
+          </ul>
+        </div>
+      <?php endforeach; ?>
+
+      <!-- Paginering -->
+      <div class="pagination">
+        <?php for($i=1;$i<=$totalPages;$i++): ?>
+          <a href="?page=<?=$i?>" class="<?= $i==$page?'active':''?>"><?=$i?></a>
+        <?php endfor; ?>
+      </div>
+    </section>
+
+    <section id="delete" class="card">
+      <h3>Vragen verwijderen</h3>
+      <form method="post">
+        <?php foreach($vragen as $v): ?>
+          <div class="vraagblok">
+            <input type="checkbox" name="qids[]" value="<?=$v['id']?>">
+            <strong><?=htmlspecialchars($v['question_text'])?></strong> 
+            <span class="small">(Categorie: <?=htmlspecialchars($v['category'])?>)</span>
+            <ul>
+              <?php foreach($antwoorden[$v['id']]??[] as $a): ?>
+                <li class="<?= $a['is_correct'] ? 'correct-answer' : '' ?>">
+                  <?=htmlspecialchars($a['choice_text'])?>
+                  <?= $a['is_correct'] ? '(correct)' : '' ?>
+                </li>
+              <?php endforeach; ?>
+            </ul>
+          </div>
+        <?php endforeach; ?>
+        <button name="delete_questions">Verwijder geselecteerde</button>
+      </form>
+
+      <!-- Paginering -->
+      <div class="pagination">
+        <?php for($i=1;$i<=$totalPages;$i++): ?>
+          <a href="?page=<?=$i?>" class="<?= $i==$page ? 'active' : '' ?>"><?=$i?></a>
+        <?php endfor; ?>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="script_cms.js"></script>
+</body>
+</html>
