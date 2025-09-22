@@ -1,0 +1,6 @@
+*.log
+*.txt
+*.old
+composer.lock
+composer.phar
+vendor/

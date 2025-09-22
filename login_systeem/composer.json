@@ -1,0 +1,8 @@
+{
+    "name": "login_systeem/main",
+    "require": {
+        "twig/twig": "^3.5",
+        "robthree/twofactorauth": "^2.0"
+    }
+
+}

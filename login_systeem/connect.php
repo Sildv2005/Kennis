@@ -1,7 +1,7 @@
 <?php
 
 $host = 'localhost';  // Server IP address or hostname
-$db = 'login_systeem';         // Updated database name
+$db = 'kennisquiz';         // Updated database name
 $user = 'login_systeem';
 $pass = 'login_systeem';
 $charset = 'utf8mb4';
