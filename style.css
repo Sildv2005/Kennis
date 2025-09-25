@@ -73,3 +73,37 @@ header {
 
 /* Meerkeuze */
 .button-blue  { background-color: #39B9EC; }
+
+/* Question indicators */
+.question-indicators {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+  gap: 4px;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.indicator {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  display: inline-block;
+  border: 1px solid #ccc;
+  flex-shrink: 0;
+}
+
+.indicator.answered {
+  background-color: #28a745; /* green */
+  border-color: #28a745;
+}
+
+.indicator.current {
+  background-color: #fd7e14; /* orange */
+  border-color: #fd7e14;
+}
+
+.indicator.future {
+  background-color: #dc3545; /* red */
+  border-color: #dc3545;
+}

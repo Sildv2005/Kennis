@@ -5,10 +5,27 @@ $pdo = new PDO("mysql:host=127.0.0.1;dbname=kennisquiz;charset=utf8mb4", "root",
 // Totale aantal vragen ophalen
 $total = $pdo->query("SELECT COUNT(*) FROM questions")->fetchColumn();
 
-// Sessie-array voor beantwoorde vragen
-if (!isset($_SESSION['answered'])) {
-    $_SESSION['answered'] = [];
+// Determine player name from session or default
+$player = $_SESSION['username'] ?? 'Speler1';
+
+// Fetch answered questions from database for this player
+$stmt = $pdo->prepare("SELECT answered_questions FROM scores WHERE player_name = ?");
+$stmt->execute([$player]);
+$results = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+$answered = [];
+foreach ($results as $answeredFromDb) {
+    if ($answeredFromDb) {
+        // answered_questions might be stored as comma-separated or JSON, assuming comma-separated
+        $parts = explode(',', $answeredFromDb);
+        $parts = array_map('intval', $parts);
+        $answered = array_merge($answered, $parts);
+    }
 }
+$answered = array_unique($answered);
+
+// Sessie-array voor beantwoorde vragen
+$_SESSION['answered'] = $answered;
 
 // Random vraag selecteren die nog niet is beantwoord
 if (!isset($_GET['id'])) {
@@ -36,7 +53,7 @@ $stmt->execute([$id]);
 $choices = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Vooruitgang
-$current = count($_SESSION['answered']) + 1;
+$current = count($_SESSION['answered']);
 
 // Kleuren voor meerkeuzevragen
 $colors = ["button-blue", "button-purple", "button-orange", "button-gray"];
@@ -74,6 +91,22 @@ shuffle($colors);
       <?= $current ?>/<?= $total ?> vragen beantwoord
     </div>
     <div class="timer">⏱ <span id="timer">20</span> sec</div>
+  </div>
+
+  <!-- Question Indicators -->
+  <div class="question-indicators">
+    <?php for($i=1; $i<=$total; $i++): ?>
+      <?php
+      if (in_array($i, $_SESSION['answered'])) {
+        $class = 'answered';
+      } elseif ($i == $id) {
+        $class = 'current';
+      } else {
+        $class = 'future';
+      }
+      ?>
+      <span class="indicator <?= $class ?>"></span>
+    <?php endfor; ?>
   </div>
 
   <!-- Vraag -->
