@@ -20,8 +20,10 @@ if (isset($_SESSION['email'])) {
 }
 
 $isAdmin = ($role === 'admin');
+$isLeraar = ($role === 'leraar');
+$isLeerling = ($role === 'leerling');
 
-echo $role;
+//echo $role;
 
 $perPage = 10; 
 $page = isset($_GET['page']) ? max(1, intval($_GET['page'])) : 1;
@@ -95,12 +97,15 @@ if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['update_roles']) && $isA
     </div>
 
     <nav class="nav">
-      <a href="home.html">Home</a> 
-      <a href="#import">XML Import</a>
-      <a href="#view">Vragen inzien</a>
-      <a href="#delete">Vragen verwijderen</a>
+      <a href="home.html">Home</a>
+      <?php if($isAdmin || $isLeraar): ?>
+        <a href="#import">XML Import</a>
+        <a href="#view">Vragen inzien</a>
+        <a href="#delete">Vragen verwijderen</a>
+      <?php endif; ?>
+
       <?php if($isAdmin): ?>
-        <a href="#users">Gebruikers beheren</a>
+        <a href="#users">Leraren beheren</a>
       <?php endif; ?>
     </nav>
   </aside>
@@ -110,6 +115,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['update_roles']) && $isA
       <div class="card msg-success"><?=$msg?></div>
     <?php endif; ?>
 
+    <?php if($isAdmin || $isLeraar): ?>
     <section id="import" class="card">
       <h3>XML Vragen importeren</h3>
       <form method="post" action="import_xml.php" enctype="multipart/form-data">
@@ -171,10 +177,11 @@ if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['update_roles']) && $isA
         <?php endfor; ?>
       </div>
     </section>
+    <?php endif; ?>
 
     <?php if($isAdmin): ?>
     <section id="users" class="card">
-      <h3>Gebruikers beheren</h3>
+      <h3>Leraren beheren</h3>
       <form method="post">
         <table class="table">
           <thead><tr><th>Naam</th><th>Email</th><th>Rol</th><th>Actie</th></tr></thead>

@@ -25,3 +25,4 @@ links.forEach(a=>{
     document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'});
   });
 });
+
