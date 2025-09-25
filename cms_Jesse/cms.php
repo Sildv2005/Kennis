@@ -1,18 +1,27 @@
 <?php
 require 'db_connectie.php';
 
-// session_start(); // Must be first—starts the session if not already
-// Initialize session vars if not set (prevents future warnings)
-if (!isset($_SESSION['role'])) {
-    $_SESSION['role'] = 'guest'; // Default for unauthenticated users
-}
-if (!isset($_SESSION['user_id'])) {
-    $_SESSION['user_id'] = null;
-}
-// Now safely use on line 8:
-$isAdmin = ($_SESSION['role'] === 'admin');
+session_start();
 
-echo $_SESSION['role'];  
+// Fetch role from database
+if (isset($_SESSION['email'])) {
+    $stmt = $mysqli->prepare("SELECT role FROM user_info WHERE email = ?");
+    $stmt->bind_param("s", $_SESSION['email']);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    if ($result->num_rows > 0) {
+        $user = $result->fetch_assoc();
+        $role = $user['role'];
+    } else {
+        $role = 'guest';
+    }
+} else {
+    $role = 'guest';
+}
+
+$isAdmin = ($role === 'admin');
+
+echo $role;
 
 $perPage = 10; 
 $page = isset($_GET['page']) ? max(1, intval($_GET['page'])) : 1;
