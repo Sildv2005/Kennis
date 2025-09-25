@@ -1,46 +1,134 @@
 <?php
-$pdo = new PDO("mysql:host=localhost;dbname=kennisquiz;charset=utf8mb4", "root", "");
+$pdo = new PDO("mysql:host=127.0.0.1;dbname=kennisquiz;charset=utf8mb4", "root", "");
 
 // Leaderboard ophalen
 $leaderboard = $pdo->query("SELECT player_name, coins FROM scores ORDER BY coins DESC LIMIT 10")->fetchAll(PDO::FETCH_ASSOC);
 
-// Alle vragen ophalen
-$questions = $pdo->query("SELECT id, question_text FROM questions LIMIT 10")->fetchAll(PDO::FETCH_ASSOC);
+// Paginering
+$perPage = 10;
+$page = isset($_GET['page']) ? max(1, intval($_GET['page'])) : 1;
+$offset = ($page - 1) * $perPage;
+
+// Totale aantal vragen tellen
+$totalQuestions = $pdo->query("SELECT COUNT(*) FROM questions")->fetchColumn();
+$totalPages = ceil($totalQuestions / $perPage);
+
+// Vragen ophalen voor deze pagina
+$stmt = $pdo->prepare("SELECT id, question_text FROM questions LIMIT :limit OFFSET :offset");
+$stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+$stmt->execute();
+$questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 <!DOCTYPE html>
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
   <title>Kennisquiz</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=1.0">
   <style>
-    .question-btn { width: 100%; margin-bottom: 10px; }
-    .leaderboard { background: #f8f9fa; padding: 15px; border-radius: 8px; }
+    .page-layout {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      margin: 0 auto;
+      max-width: 1000px;
+    }
+    .arrow {
+      font-size: 40px;
+      padding: 20px;
+      background: #007bff;
+      color: #fff;
+      border-radius: 50%;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .arrow:hover {
+      background: #0056b3;
+    }
+    .arrow.disabled {
+      background: #ccc;
+      pointer-events: none;
+    }
+    .questions {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 15px;
+      width: 100%;
+    }
+    .question-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      height: 100px;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #000;
+      background: #ffc107;
+      text-decoration: none;
+      transition: transform 0.2s;
+    }
+    .question-btn:hover {
+      transform: scale(1.05);
+      opacity: 0.9;
+    }
+    .leaderboard {
+      background: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      max-width: 800px;
+      margin: 20px auto;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .leaderboard h4 {
+      margin-top: 0;
+      border-bottom: 2px solid #eee;
+      padding-bottom: 10px;
+    }
   </style>
 </head>
-<body class="container py-4">
-  <h1 class="mb-4">Kennisquiz</h1>
+<body>
 
-  <div class="row">
-    <!-- Vraag knoppen -->
-    <div class="col-md-8">
-      <h3>Vragen</h3>
-      <?php foreach($questions as $q): ?>
-        <a href="quiz.php?id=<?= $q['id'] ?>" class="btn btn-primary question-btn">
-          Vraag <?= $q['id'] ?>
-        </a>
-      <?php endforeach; ?>
-    </div>
+<header></header>
 
-    <!-- Leaderboard -->
-    <div class="col-md-4 leaderboard">
-      <h4>Leaderboard</h4>
-      <ol>
-        <?php foreach($leaderboard as $row): ?>
-          <li><?= htmlspecialchars($row['player_name']) ?> - <?= $row['coins'] ?> coins</li>
-        <?php endforeach; ?>
-      </ol>
-    </div>
+<!-- Leaderboard -->
+<div class="leaderboard">
+  <h4>Leaderboard</h4>
+  <ol>
+    <?php foreach($leaderboard as $row): ?>
+      <li><?= htmlspecialchars($row['player_name']) ?> - <?= $row['coins'] ?> coins</li>
+    <?php endforeach; ?>
+  </ol>
+</div>
+
+<!-- Vragen + paginering -->
+<div class="page-layout">
+  <!-- Pijl links -->
+  <?php if ($page > 1): ?>
+    <a href="?page=<?= $page - 1 ?>" class="arrow">←</a>
+  <?php else: ?>
+    <span class="arrow disabled">←</span>
+  <?php endif; ?>
+
+  <!-- Vraagknoppen -->
+  <div class="questions">
+    <?php foreach($questions as $q): ?>
+      <a href="quiz.php" class="question-btn">
+        Vraag <?= $q['id'] ?>
+      </a>
+    <?php endforeach; ?>
   </div>
+
+  <!-- Pijl rechts -->
+  <?php if ($page < $totalPages): ?>
+    <a href="?page=<?= $page + 1 ?>" class="arrow">→</a>
+  <?php else: ?>
+    <span class="arrow disabled">→</span>
+  <?php endif; ?>
+</div>
+
 </body>
 </html>

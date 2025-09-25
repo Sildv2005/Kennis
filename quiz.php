@@ -1,6 +1,29 @@
 <?php
-$pdo = new PDO("mysql:host=localhost;dbname=kennisquiz;charset=utf8mb4", "root", "");
-$id = $_GET['id'] ?? 1;
+session_start();
+$pdo = new PDO("mysql:host=127.0.0.1;dbname=kennisquiz;charset=utf8mb4", "root", "");
+
+// Totale aantal vragen ophalen
+$total = $pdo->query("SELECT COUNT(*) FROM questions")->fetchColumn();
+
+// Sessie-array voor beantwoorde vragen
+if (!isset($_SESSION['answered'])) {
+    $_SESSION['answered'] = [];
+}
+
+// Random vraag selecteren die nog niet is beantwoord
+if (!isset($_GET['id'])) {
+    $used = $_SESSION['answered'];
+    if (!empty($used)) {
+        $placeholders = implode(',', array_fill(0, count($used), '?'));
+        $stmt = $pdo->prepare("SELECT id FROM questions WHERE id NOT IN ($placeholders) ORDER BY RAND() LIMIT 1");
+        $stmt->execute($used);
+    } else {
+        $stmt = $pdo->query("SELECT id FROM questions ORDER BY RAND() LIMIT 1");
+    }
+    $id = $stmt->fetchColumn();
+} else {
+    $id = $_GET['id'];
+}
 
 // Vraag ophalen
 $stmt = $pdo->prepare("SELECT * FROM questions WHERE id = ?");
@@ -11,13 +34,20 @@ $question = $stmt->fetch(PDO::FETCH_ASSOC);
 $stmt = $pdo->prepare("SELECT * FROM choices WHERE question_id = ?");
 $stmt->execute([$id]);
 $choices = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// Vooruitgang
+$current = count($_SESSION['answered']) + 1;
+
+// Kleuren voor meerkeuzevragen
+$colors = ["button-blue", "button-purple", "button-orange", "button-gray"];
+shuffle($colors);
 ?>
 <!DOCTYPE html>
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
   <title>Vraag <?= $id ?></title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2.0">
   <script>
     let timer = 20;
     function countdown() {
@@ -32,21 +62,48 @@ $choices = $stmt->fetchAll(PDO::FETCH_ASSOC);
     window.onload = countdown;
   </script>
 </head>
-<body class="container py-4">
-  <h2>Vraag <?= $id ?></h2>
-  <p><?= nl2br(htmlspecialchars($question['question_text'])) ?></p>
+<body>
 
-  <p><b>Tijd resterend:</b> <span id="timer">20</span> sec</p>
+<header></header>
 
-  <form id="quizForm" method="post" action="result.php">
-    <?php foreach($choices as $c): ?>
-      <div class="form-check">
-        <input type="radio" class="form-check-input" name="choice" value="<?= $c['id'] ?>" required>
-        <label class="form-check-label"><?= htmlspecialchars($c['choice_text']) ?></label>
-      </div>
-    <?php endforeach; ?>
+<div class="quiz-container">
+
+  <!-- Bovenbalk -->
+  <div class="quiz-header" style="width:100%; display:flex; justify-content:space-between; margin-bottom:20px;">
+    <div class="progress">
+      <?= $current ?>/<?= $total ?> vragen beantwoord
+    </div>
+    <div class="timer">⏱ <span id="timer">20</span> sec</div>
+  </div>
+
+  <!-- Vraag -->
+  <div class="quiz-question" style="text-align:center; margin-bottom:30px;">
+    <h2><?= htmlspecialchars($question['question_text']) ?></h2>
+  </div>
+
+  <!-- Antwoorden -->
+  <form id="quizForm" method="post" action="result.php" class="quiz-answers" style="width:100%; display:flex; flex-direction:column; align-items:center;">
+   <?php 
+foreach($choices as $c): 
+    if (count($choices) == 2 && 
+        (strtolower($choices[0]['choice_text']) === "waar" || strtolower($choices[1]['choice_text']) === "niet waar")) {
+        // Waar/Niet waar
+        $class = (strtolower($c['choice_text']) === "waar") ? "button-green" : "button-red";
+    } else {
+        // Meerkeuze → ALLE knoppen blauw
+        $class = "button-blue";
+    }
+?>
+  <button type="submit" name="choice" value="<?= $c['id'] ?>" 
+          class="answer-btn <?= $class ?>" style="width:50%; margin-bottom:10px;">
+    <?= htmlspecialchars($c['choice_text']) ?>
+  </button>
+<?php endforeach; ?>
+
     <input type="hidden" name="question_id" value="<?= $id ?>">
-    <button type="submit" class="btn btn-success mt-3">Bevestig</button>
   </form>
+
+</div>
+
 </body>
 </html>
