@@ -23,7 +23,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['login'])) {
     $hashed_password = password_hash($password, PASSWORD_DEFAULT); // Hashing the password for logging
 
     // Check login credentials
-    $stmt = runQuery("SELECT id, username, password, mfa_secret FROM user_info WHERE username = ? OR email = ? OR phone = ?", "sss", $login, $login, $login);
+    $stmt = runQuery("SELECT id, username, password, mfa_secret, role, email FROM user_info WHERE username = ? OR email = ? OR phone = ?", "sss", $login, $login, $login);
     $result = $stmt->get_result();
     if ($result->num_rows > 0) {
         $user = $result->fetch_assoc();
@@ -38,6 +38,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['login'])) {
                         $_SESSION['user_logged_in'] = true;
                         $_SESSION['username'] = $user['username'];
                         $_SESSION['user_id'] = $user['id'];
+                        $_SESSION['role'] = $user['role'];
                         session_regenerate_id(true);
                         header("Location: profile.php");
                         exit();

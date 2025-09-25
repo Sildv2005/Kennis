@@ -13,7 +13,7 @@ if (!isset($_SESSION['user_logged_in']) || !$_SESSION['user_logged_in']) {
 
 // Fetch user details and MFA status
 $userId = $_SESSION['user_id'] ?? 0;
-$stmt = $conn->prepare("SELECT username, email, phone, mfa_secret FROM user_info WHERE id = ?");
+$stmt = $conn->prepare("SELECT username, email, phone, mfa_secret, role FROM user_info WHERE id = ?");
 $stmt->bind_param('i', $userId);
 $stmt->execute();
 $result = $stmt->get_result();
@@ -65,6 +65,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['remove_password_recove
     <p>Welcome, <?= htmlspecialchars($user['username']) ?></p>
     <p>Email: <?= htmlspecialchars($user['email']) ?></p>
     <p>Phone: <?= htmlspecialchars($user['phone']) ?> </p>    
+    <p>Role: <?= htmlspecialchars($_SESSION['role']) ?> </p>    
 
     <?php if (empty($user['mfa_secret'])): ?>
         <!-- No MFA setup, provide setup button -->
@@ -84,6 +85,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['remove_password_recove
     </form>
 
     <p><a href='modify_information.php'>Modify Information</a></p>
+    <p><a href="/cms_Jesse/">CMS</a></p>
     <p><a href="logout.php">Logout</a></p>
 </body>
 </html>
