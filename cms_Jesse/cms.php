@@ -1,6 +1,19 @@
 <?php
 require 'db_connectie.php';
 
+  session_start(); // Must be first—starts the session if not already
+    // Initialize session vars if not set (prevents future warnings)
+    if (!isset($_SESSION['role'])) {
+        $_SESSION['role'] = 'guest'; // Default for unauthenticated users
+    }
+    if (!isset($_SESSION['user_id'])) {
+        $_SESSION['user_id'] = null;
+    }
+    // Now safely use on line 8:
+    $isAdmin = ($_SESSION['role'] === 'admin');
+
+  
+
 $perPage = 10; 
 $page = isset($_GET['page']) ? max(1, intval($_GET['page'])) : 1;
 $offset = ($page - 1) * $perPage;
@@ -45,6 +58,17 @@ $res = $mysqli->query("SELECT * FROM choices");
 while($row=$res->fetch_assoc()) {
     $antwoorden[$row['question_id']][]=$row;
 }
+
+
+if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['update_roles']) && $isAdmin) {
+    foreach ($_POST['role'] as $uid=>$role) {
+        $stmt = $mysqli->prepare("UPDATE user_info SET role=? WHERE id=?");
+        $stmt->bind_param("si", $role, $uid);
+        $stmt->execute();
+    }
+    $msg="Gebruikersrollen bijgewerkt.";
+}
+
 ?>
 <!doctype html>
 <html lang="nl">
@@ -66,6 +90,9 @@ while($row=$res->fetch_assoc()) {
       <a href="#import">XML Import</a>
       <a href="#view">Vragen inzien</a>
       <a href="#delete">Vragen verwijderen</a>
+      <?php if($isAdmin): ?>
+        <a href="#users">Gebruikers beheren</a>
+      <?php endif; ?>
     </nav>
   </aside>
 
@@ -135,6 +162,36 @@ while($row=$res->fetch_assoc()) {
         <?php endfor; ?>
       </div>
     </section>
+
+    <?php if($isAdmin): ?>
+    <section id="users" class="card">
+      <h3>Gebruikers beheren</h3>
+      <form method="post">
+        <table class="table">
+          <thead><tr><th>Naam</th><th>Email</th><th>Rol</th><th>Actie</th></tr></thead>
+          <tbody>
+            <?php
+            $res = $mysqli->query("SELECT id, name, email, role FROM user_info ORDER BY name");
+            while($u = $res->fetch_assoc()): ?>
+              <tr>
+                <td><?=htmlspecialchars($u['name'])?></td>
+                <td><?=htmlspecialchars($u['email'])?></td>
+                <td><?=htmlspecialchars($u['role'])?></td>
+                <td>
+                  <select name="role[<?=$u['id']?>]">
+                    <option value="leerling" <?=$u['role']=='leerling'?'selected':''?>>Leerling</option>
+                    <option value="leraar" <?=$u['role']=='leraar'?'selected':''?>>Leraar</option>
+                    <option value="admin" <?=$u['role']=='admin'?'selected':''?>>Admin</option>
+                  </select>
+                </td>
+              </tr>
+            <?php endwhile; ?>
+          </tbody>
+        </table>
+        <button type="submit" name="update_roles">Rollen bijwerken</button>
+      </form>
+    </section>
+    <?php endif; ?>
   </main>
 </div>
 <script src="script_cms.js"></script>
