@@ -180,10 +180,10 @@ if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['update_roles']) && $isA
           <thead><tr><th>Naam</th><th>Email</th><th>Rol</th><th>Actie</th></tr></thead>
           <tbody>
             <?php
-            $res = $mysqli->query("SELECT id, name, email, role FROM user_info ORDER BY name");
+            $res = $mysqli->query("SELECT id, username, email, role FROM user_info ORDER BY username");
             while($u = $res->fetch_assoc()): ?>
               <tr>
-                <td><?=htmlspecialchars($u['name'])?></td>
+                <td><?=htmlspecialchars($u['username'])?></td>
                 <td><?=htmlspecialchars($u['email'])?></td>
                 <td><?=htmlspecialchars($u['role'])?></td>
                 <td>
