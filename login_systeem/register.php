@@ -48,19 +48,22 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <head>
     <meta charset="UTF-8">
     <title>Register</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>Register</h1>
-    <div><?= htmlspecialchars($message) ?></div>
-    <form method="post">
-        Username: <input type="text" name="username" required><br>
-        Password: <input type="password" name="password" required><br>
-        Confirm Password: <input type="password" name="confirm_password" required><br>
-        Email: <input type="text" name="email"><br>
-        Phone Number: <input type="text" name="phone_number"><br>
-        <input type="submit" value="Register">
-        <input type="submit" name="register_with_mfa" value="Register with MFA">
-    </form>
-    <p>Already have an account? <a href="login.php">Login here</a>.</p>
+    <div class="container">
+        <h1>Register</h1>
+        <div><?= htmlspecialchars($message) ?></div>
+        <form method="post">
+            Username: <input type="text" name="username" required><br>
+            Password: <input type="password" name="password" required><br>
+            Confirm Password: <input type="password" name="confirm_password" required><br>
+            Email: <input type="text" name="email"><br>
+            Phone Number: <input type="text" name="phone_number"><br>
+            <input type="submit" value="Register" class="blue-button">
+            <input type="submit" name="register_with_mfa" value="Register with MFA" class="blue-button">
+        </form>
+        <p>Already have an account? <a href="login.php">Login here</a>.</p>
+    </div>
 </body>
 </html>

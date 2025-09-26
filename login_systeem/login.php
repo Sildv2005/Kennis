@@ -74,18 +74,21 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['login'])) {
 <head>
     <meta charset="UTF-8">
     <title>Login</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>Login</h1>
-    <?php if (!empty($message)): ?>
-        <p><?= htmlspecialchars($message) ?></p>
-    <?php endif; ?>
-    <form method="post">
-        Username/Email/Phone: <input type="text" name="login" required><br>
-        Password: <input type="password" name="password" required><br>
-        MFA Code (if applicable): <input type="text" name="mfa_code"><br>
-        <input type="submit" value="Login">
-    </form>
-    <p>Don't have an account? <a href="register.php">Register here</a></p>
+    <div class="container">
+        <h1>Login</h1>
+        <?php if (!empty($message)): ?>
+            <p><?= htmlspecialchars($message) ?></p>
+        <?php endif; ?>
+        <form method="post">
+            Username/Email/Phone: <input type="text" name="login" required><br>
+            Password: <input type="password" name="password" required><br>
+            MFA Code (if applicable): <input type="text" name="mfa_code"><br>
+            <input type="submit" value="Login" class="blue-button">
+        </form>
+        <p>Don't have an account? <a href="register.php">Register here</a></p>
+    </div>
 </body>
 </html>

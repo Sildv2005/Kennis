@@ -62,19 +62,22 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && !empty($verificationCode)) {
 <head>
     <meta charset="UTF-8">
     <title>Setup MFA</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>Setup Multi-Factor Authentication</h1>
-    <?php if (!empty($qrCodeUrl)): ?>
-        <p>Scan this QR code with your MFA app to set up authentication:</p>
-        <img src="<?= htmlspecialchars($qrCodeUrl) ?>" alt="MFA QR Code">
-        <form method="post">
-            <label for="verificationCode">Enter the code from the app:</label>
-            <input type="text" id="verificationCode" name="verificationCode" required>
-            <button type="submit">Verify</button>
-        </form>
-    <?php endif; ?>
+    <div class="container">
+        <h1>Setup Multi-Factor Authentication</h1>
+        <?php if (!empty($qrCodeUrl)): ?>
+            <p>Scan this QR code with your MFA app to set up authentication:</p>
+            <img src="<?= htmlspecialchars($qrCodeUrl) ?>" alt="MFA QR Code">
+            <form method="post">
+                <label for="verificationCode">Enter the code from the app:</label>
+                <input type="text" id="verificationCode" name="verificationCode" required>
+                <button type="submit" class="blue-button">Verify</button>
+            </form>
+        <?php endif; ?>
 
-    <p><a href="logout.php">Logout</a></p>
+        <p><a href="logout.php">Logout</a></p>
+    </div>
 </body>
 </html>

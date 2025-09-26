@@ -3,7 +3,7 @@ require 'connect.php';
 session_start();
 
 if (!isset($_SESSION['user_logged_in']) || $_SESSION['user_logged_in'] !== true) {
-    header('Location: login.php'); // Redirect if not logged in
+    header('Location: login.php'); // RedireRedirect if not logged in
     exit();
 }
 
@@ -22,30 +22,46 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $email = $_POST['email'] ?? '';
     $phone = $_POST['phone'] ?? '';
     $password = $_POST['password'] ?? '';
+    $current_password = $_POST['current_password'] ?? '';
 
-    // Check that at least one field is non-empty
-    if (empty($new_username) && empty($email) && empty($phone) && empty($password)) {
-        $message = "Please fill in at least one field to update.";
-    } else {
-        if (!isValidEmail($email) && !empty($email)) {
-            $message = "Invalid email format. Please enter a valid email address.";
-        } else if (!isValidPhone($phone) && !empty($phone)) {
-            $message = "Invalid phone number format. Please enter a valid phone number.";
+    $current_username = $_SESSION['username'];
+
+    // Get current password from DB
+    $stmt = runQuery("SELECT password FROM user_info WHERE username = ?", "s", $current_username);
+    $result = $stmt->get_result();
+    if ($result->num_rows > 0) {
+        $user = $result->fetch_assoc();
+        if (!password_verify($current_password, $user['password'])) {
+            $message = "Incorrect password";
         } else {
-            // Hash password if provided
-            if (!empty($password)) {
-                $password = password_hash($password, PASSWORD_DEFAULT);
-            }
-
-            $current_username = $_SESSION['username'];
-            $update_successful = updateUserInfo($current_username, $new_username, $email, $phone, $password);
-            if ($update_successful) {
-                $_SESSION['username'] = $new_username ?: $_SESSION['username']; // Update session username if changed
-                $message = 'Information updated successfully.';
+            // Check that at least one field is non-empty
+            if (empty($new_username) && empty($email) && empty($phone) && empty($password)) {
+                $message = "Please fill in at least one field to update.";
             } else {
-                $message = 'No changes were made.';
+                if (!isValidEmail($email) && !empty($email)) {
+                    $message = "Invalid email format. Please enter a valid email address.";
+                } else if (!isValidPhone($phone) && !empty($phone)) {
+                    $message = "Invalid phone number format. Please enter a valid phone number.";
+                } else {
+                    // Hash password if provided
+                    if (!empty($password)) {
+                        $password = password_hash($password, PASSWORD_DEFAULT);
+                    }
+
+                    $update_successful = updateUserInfo($current_username, $new_username, $email, $phone, $password);
+                    if ($update_successful) {
+                        $_SESSION['username'] = $new_username ?: $_SESSION['username']; // Update session username if changed
+                        $message = 'Information updated successfully.';
+                        header("Location: profile.php");
+                        exit();
+                    } else {
+                        $message = 'No changes were made.';
+                    }
+                }
             }
         }
+    } else {
+        $message = "User not found";
     }
 }
 
@@ -89,11 +105,25 @@ function updateUserInfo($current_username, $new_username, $email, $phone, $passw
 }
 
 ?>
-<form method="post">
-    New Username: <input type="text" name="new_username" value="<?= htmlspecialchars($_SESSION['username']) ?>"><br>
-    Email: <input type="text" name="email"><br>
-    Phone: <input type="text" name="phone"><br>
-    Password: <input type="password" name="password"><br>
-    <input type="submit" value="Update Information">
-</form>
-<div><?= htmlspecialchars($message) ?></div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Modify Information</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Modify Information</h1>
+        <form method="post">
+            <p>Current Password: <input type="password" name="current_password" required></p>
+            <p>New Username: <input type="text" name="new_username" value="<?= htmlspecialchars($_SESSION['username']) ?>"></p>
+            <p>Email: <input type="text" name="email"></p>
+            <p>Phone: <input type="text" name="phone"></p>
+            <p>New Password: <input type="password" name="password"></p>
+            <input type="submit" value="Update Information" class="blue-button">
+        </form>
+        <div><?= htmlspecialchars($message) ?></div>
+    </div>
+</body>
+</html>
