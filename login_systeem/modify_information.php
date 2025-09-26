@@ -123,6 +123,7 @@ function updateUserInfo($current_username, $new_username, $email, $phone, $passw
             <p>New Password: <input type="password" name="password"></p>
             <input type="submit" value="Update Information" class="blue-button">
         </form>
+        <p><a href="profile.php">Profile</a></p>
         <div><?= htmlspecialchars($message) ?></div>
     </div>
 </body>
