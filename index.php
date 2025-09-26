@@ -1,26 +1,5 @@
 <?php
-session_start();
-$pdo = new PDO("mysql:host=127.0.0.1;dbname=kennisquiz;charset=utf8mb4", "root", "8BF54eq$%gpXTBZ4");
-
-// Determine player name from session or default
-$player = $_SESSION['username'] ?? 'Speler1';
-
-// Fetch answered questions from database for this player
-$stmt = $pdo->prepare("SELECT answered_questions FROM scores WHERE player_name = ?");
-$stmt->execute([$player]);
-$results = $stmt->fetchAll(PDO::FETCH_COLUMN);
-
-$answered = [];
-foreach ($results as $answeredFromDb) {
-    if ($answeredFromDb) {
-        // answered_questions might be stored as comma-separated
-        $parts = explode(',', $answeredFromDb);
-        $parts = array_map('intval', $parts);
-        $answered = array_merge($answered, $parts);
-    }
-}
-$answered = array_unique($answered);
-$answered_count = count($answered);
+$pdo = new PDO("mysql:host=127.0.0.1;dbname=kennisquiz;charset=utf8mb4", "root");
 
 // Leaderboard ophalen
 $leaderboard = $pdo->query("SELECT player_name, coins FROM scores ORDER BY coins DESC LIMIT 10")->fetchAll(PDO::FETCH_ASSOC);
@@ -46,7 +25,7 @@ $questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <head>
   <meta charset="UTF-8">
   <title>Kennisquiz</title>
-  <link rel="stylesheet" href="style.css?v=1.0">
+  <link rel="stylesheet" href="style.css?v=2.0">
   <style>
     .page-layout {
       display: flex;
@@ -88,17 +67,9 @@ $questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
       font-size: 18px;
       font-weight: bold;
       color: #000;
+      background: #ffc107;
       text-decoration: none;
       transition: transform 0.2s;
-    }
-    .question-btn.answered {
-      background: #28a745;
-    }
-    .question-btn.current {
-      background: #fd7e14;
-    }
-    .question-btn.future {
-      background: #dc3545;
     }
     .question-btn:hover {
       transform: scale(1.05);
@@ -117,11 +88,36 @@ $questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
       border-bottom: 2px solid #eee;
       padding-bottom: 10px;
     }
+
+    header {
+  background: #e72b76; /* roze balk */
+  height: 80px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+}
+
+header .home-link {
+  color: #fff;
+  font-size: 20px;
+  font-weight: bold;
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+
+header .home-link:hover {
+  opacity: 0.8;
+}
+
   </style>
 </head>
 <body>
 
-<header></header>
+<header>
+  <a href="home.html" class="home-link">Home</a>
+</header>
+
 
 <!-- Leaderboard -->
 <div class="leaderboard">
@@ -145,16 +141,7 @@ $questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
   <!-- Vraagknoppen -->
   <div class="questions">
     <?php foreach($questions as $q): ?>
-      <?php
-      if ($q['id'] <= $answered_count) {
-        $class = 'answered';
-      } elseif ($q['id'] == $answered_count + 1) {
-        $class = 'current';
-      } else {
-        $class = 'future';
-      }
-      ?>
-      <a href="quiz.php" class="question-btn <?= $class ?>">
+      <a href="quiz.php" class="question-btn">
         Vraag <?= $q['id'] ?>
       </a>
     <?php endforeach; ?>
