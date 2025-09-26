@@ -7,7 +7,7 @@ Dit is een kennisquiz applicatie voor Zorg & Welzijn, ontwikkeld voor het bedrij
 Volg deze stappen om de applicatie te installeren en te configureren. Er zijn aparte instructies voor Linux en Windows (met XAMPP). Zorg ervoor dat je een webserver hebt geïnstalleerd met PHP-ondersteuning, en een MySQL/MariaDB database-server.
 
 ### Algemene Vereisten
-- PHP 7.4+ met PDO en MySQL extensies.
+- PHP 8.2+ met PDO en MySQL extensies.
 - MySQL 5.7+ of MariaDB.
 - Composer voor dependencies (download van getcomposer.org).
 - Webserver (Apache/Nginx) met mod_rewrite voor URL-routing (optioneel).
