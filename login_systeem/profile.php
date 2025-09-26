@@ -55,7 +55,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['remove_mfa']) && !empt
         <p>Welcome, <?= htmlspecialchars($user['username']) ?></p>
         <p>Email: <?= htmlspecialchars($user['email']) ?></p>
         <p>Phone: <?= htmlspecialchars($user['phone']) ?> </p>
-        <p>Role: <?= htmlspecialchars($_SESSION['role']) ?> </p>
+        <p>Role: <?= htmlspecialchars($user['role']) ?> </p>
 
         <?php if (empty($user['mfa_secret'])): ?>
             <!-- No MFA setup, provide setup button -->
