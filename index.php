@@ -1,5 +1,26 @@
 <?php
-$pdo = new PDO("mysql:host=127.0.0.1;dbname=kennisquiz;charset=utf8mb4", "root", "");
+session_start();
+$pdo = new PDO("mysql:host=127.0.0.1;dbname=kennisquiz;charset=utf8mb4", "root", "8BF54eq$%gpXTBZ4");
+
+// Determine player name from session or default
+$player = $_SESSION['username'] ?? 'Speler1';
+
+// Fetch answered questions from database for this player
+$stmt = $pdo->prepare("SELECT answered_questions FROM scores WHERE player_name = ?");
+$stmt->execute([$player]);
+$results = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+$answered = [];
+foreach ($results as $answeredFromDb) {
+    if ($answeredFromDb) {
+        // answered_questions might be stored as comma-separated
+        $parts = explode(',', $answeredFromDb);
+        $parts = array_map('intval', $parts);
+        $answered = array_merge($answered, $parts);
+    }
+}
+$answered = array_unique($answered);
+$answered_count = count($answered);
 
 // Leaderboard ophalen
 $leaderboard = $pdo->query("SELECT player_name, coins FROM scores ORDER BY coins DESC LIMIT 10")->fetchAll(PDO::FETCH_ASSOC);
@@ -67,9 +88,17 @@ $questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
       font-size: 18px;
       font-weight: bold;
       color: #000;
-      background: #ffc107;
       text-decoration: none;
       transition: transform 0.2s;
+    }
+    .question-btn.answered {
+      background: #28a745;
+    }
+    .question-btn.current {
+      background: #fd7e14;
+    }
+    .question-btn.future {
+      background: #dc3545;
     }
     .question-btn:hover {
       transform: scale(1.05);
@@ -116,7 +145,16 @@ $questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
   <!-- Vraagknoppen -->
   <div class="questions">
     <?php foreach($questions as $q): ?>
-      <a href="quiz.php" class="question-btn">
+      <?php
+      if ($q['id'] <= $answered_count) {
+        $class = 'answered';
+      } elseif ($q['id'] == $answered_count + 1) {
+        $class = 'current';
+      } else {
+        $class = 'future';
+      }
+      ?>
+      <a href="quiz.php" class="question-btn <?= $class ?>">
         Vraag <?= $q['id'] ?>
       </a>
     <?php endforeach; ?>

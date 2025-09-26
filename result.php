@@ -1,5 +1,5 @@
 <?php
-$pdo = new PDO("mysql:host=127.0.0.1;dbname=kennisquiz;charset=utf8mb4", "root", "");
+$pdo = new PDO("mysql:host=127.0.0.1;dbname=kennisquiz;charset=utf8mb4", "root", "8BF54eq$%gpXTBZ4");
 
 session_start();
 $choice_id = $_POST['choice'] ?? null;
@@ -19,5 +19,5 @@ $stmt = $pdo->prepare("INSERT INTO scores (player_name, coins, answered_question
                        ON DUPLICATE KEY UPDATE coins = coins + VALUES(coins)");
 $stmt->execute([$player, $coins, $question_id]);
 
-header("Location: quiz.php");
+header("Location: index.php");
 exit;
