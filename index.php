@@ -1,5 +1,6 @@
 <?php
-$pdo = new PDO("mysql:host=127.0.0.1;dbname=kennisquiz;charset=utf8mb4", "root");
+session_start();
+$pdo = new PDO("mysql:host=127.0.0.1;dbname=kennisquiz;charset=utf8mb4", "root", "");
 
 // Leaderboard ophalen
 $leaderboard = $pdo->query("SELECT player_name, coins FROM scores ORDER BY coins DESC LIMIT 10")->fetchAll(PDO::FETCH_ASSOC);
@@ -19,6 +20,31 @@ $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
 $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
 $stmt->execute();
 $questions = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// Fetch answered questions for current player
+$player = $_SESSION['username'] ?? 'Speler1';
+$stmt = $pdo->prepare("SELECT answered_questions FROM scores WHERE player_name = ?");
+$stmt->execute([$player]);
+$results = $stmt->fetchAll(PDO::FETCH_COLUMN);
+$answered = [];
+foreach ($results as $answeredFromDb) {
+    if ($answeredFromDb) {
+        $parts = explode(',', $answeredFromDb);
+        $parts = array_map('intval', $parts);
+        $answered = array_merge($answered, $parts);
+    }
+}
+$answered = array_unique($answered);
+$_SESSION['answered'] = $answered;
+
+// Find next unanswered question
+$nextUnanswered = null;
+for ($i = 1; $i <= $totalQuestions; $i++) {
+    if (!in_array($i, $answered)) {
+        $nextUnanswered = $i;
+        break;
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="nl">
@@ -141,7 +167,17 @@ header .home-link:hover {
   <!-- Vraagknoppen -->
   <div class="questions">
     <?php foreach($questions as $q): ?>
-      <a href="quiz.php" class="question-btn">
+      <?php
+      $class = 'question-btn';
+      if (in_array($q['id'], $answered)) {
+          $class .= ' question-green';
+      } elseif ($q['id'] == $nextUnanswered) {
+          $class .= ' question-orange';
+      } else {
+          $class .= ' question-red';
+      }
+      ?>
+      <a href="quiz.php?id=<?= $q['id'] ?>" class="<?= $class ?>">
         Vraag <?= $q['id'] ?>
       </a>
     <?php endforeach; ?>

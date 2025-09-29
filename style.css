@@ -99,11 +99,27 @@ header {
 }
 
 .indicator.current {
-  background-color: #fd7e14; /* orange */
-  border-color: #fd7e14;
+  background-color: #ffc107; /* yellow */
+  border-color: #ffc107;
 }
 
 .indicator.future {
   background-color: #dc3545; /* red */
   border-color: #dc3545;
+}
+
+/* Question button colors */
+.question-green {
+  background-color: #28a745 !important; /* green */
+  color: #fff;
+}
+
+.question-orange {
+  background-color: #ffc107 !important; /* yellow */
+  color: #fff;
+}
+
+.question-red {
+  background-color: #dc3545 !important; /* red */
+  color: #fff;
 }

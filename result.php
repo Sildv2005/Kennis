@@ -14,10 +14,31 @@ $correct = $stmt->fetchColumn();
 $coins = $correct ? 10 : 0;
 
 // Score bijwerken
-$stmt = $pdo->prepare("INSERT INTO scores (player_name, coins, answered_questions)
-                       VALUES (?, ?, ?)
-                       ON DUPLICATE KEY UPDATE coins = coins + VALUES(coins)");
-$stmt->execute([$player, $coins, $question_id]);
+// Check if player exists
+$stmt = $pdo->prepare("SELECT coins, answered_questions FROM scores WHERE player_name = ?");
+$stmt->execute([$player]);
+$row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+if ($row) {
+    // Update existing
+    $current_answered = $row['answered_questions'] ?? '';
+    $answered_list = [];
+    if ($current_answered) {
+        $parts = explode(',', $current_answered);
+        $answered_list = array_filter(array_map('intval', $parts));
+    }
+    if (!in_array((int)$question_id, $answered_list)) {
+        $answered_list[] = (int)$question_id;
+    }
+    $new_answered = implode(',', $answered_list);
+    $new_coins = $row['coins'] + $coins;
+    $stmt = $pdo->prepare("UPDATE scores SET coins = ?, answered_questions = ? WHERE player_name = ?");
+    $stmt->execute([$new_coins, $new_answered, $player]);
+} else {
+    // Insert new
+    $stmt = $pdo->prepare("INSERT INTO scores (player_name, coins, answered_questions) VALUES (?, ?, ?)");
+    $stmt->execute([$player, $coins, $question_id]);
+}
 
 header("Location: index.php");
 exit;
