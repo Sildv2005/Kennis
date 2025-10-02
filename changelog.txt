@@ -1,19 +1,5 @@
-Title: Small login_systeem changes
+Title: Reversed (div) background + added margin
 
 Changes:
-- In style.css:
-- - Changed class blue-button to button
-- - Changed background color
-- - Added text-align center and set it to important
-- - Removed text-decoration
-- - Removed container class width as it's not needed anymore
-- - Added padding to p
-- - Added a font-family and gap to everything
-- - Gave div a gap itself
-- - Added grey background, border-radius and padding to background in div
-- - Added center-right
-- Added background-cl to login.php, modify_information.php, profile.hphp, register.php and setup_mfa.php
-- Put a div with text-align right around everything with a text field
-- Added a tab to items in "if MFA is setup" form in profile to make it look better
-- Made the setup_mfa message stating you must be logged in to look a little better
-- Removed TODO.md
+- Reversed div color and background color, then changed background color to an extremely light grey
+- Added margin to make fields look better
