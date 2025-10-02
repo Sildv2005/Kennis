@@ -1,0 +1,16 @@
+INSERT INTO `user_info` (`email`, `username`, `phone`, `password`) VALUES
+('test.user01@example.com','test_user01','+31600000001','$2y$12$qOHdow1SJx8Ss0Ga0fRFl.YFu1I/ZZTu0IrD0s8xHaz7Sg0UtX5JK'),
+('test.user02@example.com','test_user02','+31600000002','$2y$12$qOHdow1SJx8Ss0Ga0fRFl.YFu1I/ZZTu0IrD0s8xHaz7Sg0UtX5JK'),
+('test.user03@example.com','tuser03','+31600000003','$2y$12$qOHdow1SJx8Ss0Ga0fRFl.YFu1I/ZZTu0IrD0s8xHaz7Sg0UtX5JK'),
+('test.user04@example.com','tester04','+31600000004','$2y$12$qOHdow1SJx8Ss0Ga0fRFl.YFu1I/ZZTu0IrD0s8xHaz7Sg0UtX5JK'),
+('test.user05@example.com','test05','+31600000005','$2y$12$qOHdow1SJx8Ss0Ga0fRFl.YFu1I/ZZTu0IrD0s8xHaz7Sg0UtX5JK'),
+('test.user06@example.com','alpha06','+31600000006','$2y$12$qOHdow1SJx8Ss0Ga0fRFl.YFu1I/ZZTu0IrD0s8xHaz7Sg0UtX5JK'),
+('test.user07@example.com','beta07','+31600000007','$2y$12$qOHdow1SJx8Ss0Ga0fRFl.YFu1I/ZZTu0IrD0s8xHaz7Sg0UtX5JK'),
+('test.user08@example.com','gamma08','+31600000008','$2y$12$qOHdow1SJx8Ss0Ga0fRFl.YFu1I/ZZTu0IrD0s8xHaz7Sg0UtX5JK'),
+('test.user09@example.com','delta09','+31600000009','$2y$12$qOHdow1SJx8Ss0Ga0fRFl.YFu1I/ZZTu0IrD0s8xHaz7Sg0UtX5JK'),
+('test.user10@example.com','epsilon10','+31600000010','$2y$12$qOHdow1SJx8Ss0Ga0fRFl.YFu1I/ZZTu0IrD0s8xHaz7Sg0UtX5JK'),
+('test.user11@example.com','zeta11','+31600000011','$2y$12$qOHdow1SJx8Ss0Ga0fRFl.YFu1I/ZZTu0IrD0s8xHaz7Sg0UtX5JK'),
+('test.user12@example.com','eta12','+31600000012','$2y$12$qOHdow1SJx8Ss0Ga0fRFl.YFu1I/ZZTu0IrD0s8xHaz7Sg0UtX5JK'),
+('test.user13@example.com','theta13','+31600000013','$2y$12$qOHdow1SJx8Ss0Ga0fRFl.YFu1I/ZZTu0IrD0s8xHaz7Sg0UtX5JK'),
+('test.user14@example.com','iota14','+31600000014','$2y$12$qOHdow1SJx8Ss0Ga0fRFl.YFu1I/ZZTu0IrD0s8xHaz7Sg0UtX5JK'),
+('test.user15@example.com','kappa15','+31600000015','$2y$12$qOHdow1SJx8Ss0Ga0fRFl.YFu1I/ZZTu0IrD0s8xHaz7Sg0UtX5JK');
