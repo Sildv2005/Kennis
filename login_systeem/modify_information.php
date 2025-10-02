@@ -114,17 +114,21 @@ function updateUserInfo($current_username, $new_username, $email, $phone, $passw
 </head>
 <body>
     <div class="container">
-        <h1>Modify Information</h1>
-        <form method="post">
-            <p>Current Password: <input type="password" name="current_password" required></p>
-            <p>New Username: <input type="text" name="new_username" value="<?= htmlspecialchars($_SESSION['username']) ?>"></p>
-            <p>Email: <input type="text" name="email"></p>
-            <p>Phone: <input type="text" name="phone"></p>
-            <p>New Password: <input type="password" name="password"></p>
-            <input type="submit" value="Update Information" class="blue-button">
-        </form>
-        <p><a href="profile.php">Profile</a></p>
-        <div><?= htmlspecialchars($message) ?></div>
+        <div class="background_cl">
+            <h1>Modify Information</h1>
+            <form method="post">
+                <div class="center_right">
+                    <p>Current Password: <input type="password" name="current_password" required></p>
+                    <p>New Username: <input type="text" name="new_username" value="<?= htmlspecialchars($_SESSION['username']) ?>"></p>
+                    <p>Email: <input type="text" name="email"></p>
+                    <p>Phone: <input type="text" name="phone"></p>
+                    <p>New Password: <input type="password" name="password"></p>
+                </div>
+                <input type="submit" value="Update Information" class="button">
+            </form>
+            <p><a href="profile.php">Profile</a></p>
+            <div><?= htmlspecialchars($message) ?></div>
+        </div>
     </div>
 </body>
 </html>

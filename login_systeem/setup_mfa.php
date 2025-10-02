@@ -12,7 +12,12 @@ error_reporting(E_ALL);
 
 // Check if user is logged in
 if (!isset($_SESSION['user_logged_in']) || !$_SESSION['user_logged_in']) {
-    echo "You must be logged in to set up MFA.";
+    echo '<link rel="stylesheet" href="style.css">';
+    echo '<div class="container">';
+    echo '<div class="background_cl">';
+    echo '<p>You must be logged in to set up MFA.</p>';
+    echo '</div>';
+    echo '</div>';
     exit;
 }
 
@@ -66,18 +71,22 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && !empty($verificationCode)) {
 </head>
 <body>
     <div class="container">
-        <h1>Setup Multi-Factor Authentication</h1>
-        <?php if (!empty($qrCodeUrl)): ?>
-            <p>Scan this QR code with your MFA app to set up authentication:</p>
-            <img src="<?= htmlspecialchars($qrCodeUrl) ?>" alt="MFA QR Code">
-            <form method="post">
-                <label for="verificationCode">Enter the code from the app:</label>
-                <input type="text" id="verificationCode" name="verificationCode" required>
-                <button type="submit" class="blue-button">Verify</button>
-            </form>
-        <?php endif; ?>
+        <div class="background_cl">
+            <h1>Setup Multi-Factor Authentication</h1>
+            <?php if (!empty($qrCodeUrl)): ?>
+                <p>Scan this QR code with your MFA app to set up authentication:</p>
+                <img src="<?= htmlspecialchars($qrCodeUrl) ?>" alt="MFA QR Code">
+                <form method="post">
+                    <div class="center_right">
+                        <label for="verificationCode">Enter the code from the app:</label>
+                        <input type="text" id="verificationCode" name="verificationCode" required>
+                        <button type="submit" class="button">Verify</button>
+                    </div>
+                </form>
+            <?php endif; ?>
 
-        <p><a href="logout.php">Logout</a></p>
+            <p><a href="logout.php">Logout</a></p>
+        </div>
     </div>
 </body>
 </html>

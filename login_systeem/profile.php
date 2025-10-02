@@ -44,34 +44,43 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['remove_mfa']) && !empt
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>User Profile</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
     <div class="container">
-        <h1>User Profile</h1>
-        <p>Welcome, <?= htmlspecialchars($user['username']) ?></p>
-        <p>Email: <?= htmlspecialchars($user['email']) ?></p>
-        <p>Phone: <?= htmlspecialchars($user['phone']) ?> </p>
-        <p>Role: <?= htmlspecialchars($user['role']) ?> </p>
+        <div class="background_cl">
+            <h1>User Profile</h1>
+            <div>
+                <a>Welcome, <?= htmlspecialchars($user['username']) ?></a><br><br>
+                <a>Email: <?= htmlspecialchars($user['email']) ?></a><br><br>
+                <a>Phone: <?= htmlspecialchars($user['phone']) ?> </a><br><br>
+                <a>Role: <?= htmlspecialchars($user['role']) ?> </a><br><br>
+            </div>
 
-        <?php if (empty($user['mfa_secret'])): ?>
-            <!-- No MFA setup, provide setup button -->
-            <p><a href="setup_mfa.php">Setup Multi-factor Authentication</a></p>
-        <?php else: ?>
-            <!-- MFA is set up, provide removal form -->
-            <form method="post">
-                <label for="mfa_code">Enter your MFA code to remove MFA:</label>
-                <input type="text" id="mfa_code" name="mfa_code" required>
-                <button type="submit" name="remove_mfa" class="blue-button">Remove MFA</button>
-            </form>
-        <?php endif; ?>
+            <?php if (empty($user['mfa_secret'])): ?>
+                <!-- No MFA setup, provide setup button -->
+                <p><a class="button" href="setup_mfa.php">Setup Multi-factor Authentication</a></p>
+            <?php else: ?>
+                <!-- MFA is set up, provide removal form -->
+                <form method="post">
+                    <label for="mfa_code">Enter your MFA code to remove MFA:</label><br><br>
+                    <input type="text" id="mfa_code" name="mfa_code" required><br><br>
+                    <button type="submit" class="button" name="remove_mfa" class="button">Remove MFA</button><br><br>
+                </form>
+            <?php endif; ?>
 
-        <p><a href='modify_information.php'>Modify Information</a></p>
-        <p><a href="/cms_Jesse/">CMS</a></p>
-        <p><a href="logout.php">Logout</a></p>
+            <div>
+                <a class="button" href='modify_information.php'>Modify Information</a>
+                <a class="button" href="/cms_Jesse/">CMS</a>
+            </div>
+            <p><a href="logout.php">Logout</a></p>
+        </div>
     </div>
 </body>
+
 </html>

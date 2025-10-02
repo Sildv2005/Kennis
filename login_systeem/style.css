@@ -1,5 +1,4 @@
 .container {
-    width: 80%;
     margin: 0 auto;
     text-align: center;
     min-height: 100vh;
@@ -9,11 +8,32 @@
     align-items: center;
 }
 
-.blue-button {
-    background-color: blue;
+.button {
+    background-color: #e72b76;
+    text-align: center !important;
     color: white;
+    text-decoration: none;
     padding: 10px 35px;
     border: none;
     border-radius: 4px;
     cursor: pointer;
+}
+p {
+    padding: 10px 35px;
+    
+}
+* {
+    font-family: sans-serif;
+    gap: 10px;
+}
+div {
+    gap: 10px;
+}
+div.background_cl {
+    background-color: lightgrey;
+    border-radius: 10px;
+    padding: 10px;
+}
+.center_right {
+    text-align: right;
 }

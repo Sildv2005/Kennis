@@ -1,7 +1,19 @@
-Title: Small changes
+Title: Small login_systeem changes
 
 Changes:
-- For connect.php
-- - Changed user and password to login_systeem
-- - Removed dotenv related stuff
-- Changed TwoFactorAuth name to study name (Zorg & Welzijn)
+- In style.css:
+- - Changed class blue-button to button
+- - Changed background color
+- - Added text-align center and set it to important
+- - Removed text-decoration
+- - Removed container class width as it's not needed anymore
+- - Added padding to p
+- - Added a font-family and gap to everything
+- - Gave div a gap itself
+- - Added grey background, border-radius and padding to background in div
+- - Added center-right
+- Added background-cl to login.php, modify_information.php, profile.hphp, register.php and setup_mfa.php
+- Put a div with text-align right around everything with a text field
+- Added a tab to items in "if MFA is setup" form in profile to make it look better
+- Made the setup_mfa message stating you must be logged in to look a little better
+- Removed TODO.md
