@@ -53,20 +53,22 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <body>
     <div class="container">
         <div class="background_cl">
-            <h1>Register</h1>
-            <div><?= htmlspecialchars($message) ?></div>
-            <form method="post">
-                <div class="center_right">
-                    Username: <input type="text" name="username" required><br><br>
-                    Password: <input type="password" name="password" required><br><br>
-                    Confirm Password: <input type="password" name="confirm_password" required><br><br>
-                    Email: <input type="text" name="email"><br><br>
-                    Phone Number: <input type="text" name="phone_number"><br><br>
-                    <input type="submit" value="Register" class="button">
-                    <input type="submit" name="register_with_mfa" value="Register with MFA" class="button">
-                </div>
-            </form>
-            <p>Already have an account? <a href="login.php">Login here</a>.</p>
+            <div class="padding">
+                <h1>Register</h1>
+                <div><?= htmlspecialchars($message) ?></div>
+                <form method="post">
+                    <div class="center_right">
+                        Username: <input type="text" name="username" required><br><br>
+                        Password: <input type="password" name="password" required><br><br>
+                        Confirm Password: <input type="password" name="confirm_password" required><br><br>
+                        Email: <input type="text" name="email"><br><br>
+                        Phone Number: <input type="text" name="phone_number"><br><br>
+                        <input type="submit" value="Register" class="button">
+                        <input type="submit" name="register_with_mfa" value="Register with MFA" class="button">
+                    </div>
+                </form>
+                <p>Already have an account? <a href="login.php">Login here</a>.</p>
+            </div>
         </div>
     </div>
 </body>
