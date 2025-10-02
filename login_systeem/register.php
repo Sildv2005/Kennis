@@ -9,22 +9,21 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $password = $_POST['password'] ?? '';
     $confirm_password = $_POST['confirm_password'] ?? '';
     $email = $_POST['email'] ?? '';
-    $phone_number = $_POST['phone_number'] ?? '';
     $registerWithMfa = isset($_POST['register_with_mfa']); // Check if MFA registration was requested
 
     if ($password !== $confirm_password) {
         $message = "Passwords do not match.";
     } elseif (empty($username)) {
         $message = "Username is required.";
-    } elseif (empty($email) && empty($phone_number)) {
-        $message = "At least one contact method (email or phone) must be provided.";
+    } elseif (empty($email)) {
+        $message = "Email is required.";
     } else {
-        $stmt = runQuery("SELECT * FROM user_info WHERE username = ? OR email = ? OR phone = ?", "sss", $username, $email, $phone_number);
+        $stmt = runQuery("SELECT * FROM user_info WHERE username = ? OR email = ?", "ss", $username, $email);
         if ($stmt->get_result()->num_rows > 0) {
-            $message = "Username, email and / or phone already in use.";
+            $message = "Username or email already in use.";
         } else {
             $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-            $stmt = runQuery("INSERT INTO user_info (username, password, email, phone) VALUES (?, ?, ?, ?)", "ssss", $username, $hashed_password, $email, $phone_number);
+            $stmt = runQuery("INSERT INTO user_info (username, password, email) VALUES (?, ?, ?)", "sss", $username, $hashed_password, $email);
             if ($stmt->affected_rows > 0) {
                 $_SESSION['user_logged_in'] = true;
                 $_SESSION['username'] = $username;
@@ -61,8 +60,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         Username: <input type="text" name="username" required><br><br>
                         Password: <input type="password" name="password" required><br><br>
                         Confirm Password: <input type="password" name="confirm_password" required><br><br>
-                        Email: <input type="text" name="email"><br><br>
-                        Phone Number: <input type="text" name="phone_number"><br><br>
+                        Email: <input type="text" name="email" required><br><br>
                         <input type="submit" value="Register" class="button">
                         <input type="submit" name="register_with_mfa" value="Register with MFA" class="button">
                     </div>

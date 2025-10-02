@@ -13,14 +13,9 @@ function isValidEmail($email) {
     return filter_var($email, FILTER_VALIDATE_EMAIL);
 }
 
-function isValidPhone($phone) {
-    return preg_match('/^(\+(\d{1,3})\s?)?(\d{10,12})$|^0(\d{9,11})$/', $phone);
-}
-
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $new_username = $_POST['new_username'] ?? '';
     $email = $_POST['email'] ?? '';
-    $phone = $_POST['phone'] ?? '';
     $password = $_POST['password'] ?? '';
     $current_password = $_POST['current_password'] ?? '';
 
@@ -35,20 +30,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $message = "Incorrect password";
         } else {
             // Check that at least one field is non-empty
-            if (empty($new_username) && empty($email) && empty($phone) && empty($password)) {
+            if (empty($new_username) && empty($email) && empty($password)) {
                 $message = "Please fill in at least one field to update.";
             } else {
                 if (!isValidEmail($email) && !empty($email)) {
                     $message = "Invalid email format. Please enter a valid email address.";
-                } else if (!isValidPhone($phone) && !empty($phone)) {
-                    $message = "Invalid phone number format. Please enter a valid phone number.";
                 } else {
                     // Hash password if provided
                     if (!empty($password)) {
                         $password = password_hash($password, PASSWORD_DEFAULT);
                     }
 
-                    $update_successful = updateUserInfo($current_username, $new_username, $email, $phone, $password);
+                    $update_successful = updateUserInfo($current_username, $new_username, $email, $password);
                     if ($update_successful) {
                         $_SESSION['username'] = $new_username ?: $_SESSION['username']; // Update session username if changed
                         $message = 'Information updated successfully.';
@@ -65,7 +58,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 }
 
-function updateUserInfo($current_username, $new_username, $email, $phone, $password) {
+function updateUserInfo($current_username, $new_username, $email, $password) {
     global $conn;
 
     // Build SQL query and parameters dynamically based on non-empty fields
@@ -82,11 +75,6 @@ function updateUserInfo($current_username, $new_username, $email, $phone, $passw
         $sql .= "email = ?, ";
         $types .= 's';
         $params[] = $email;
-    }
-    if (!empty($phone)) {
-        $sql .= "phone = ?, ";
-        $types .= 's';
-        $params[] = $phone;
     }
     if (!empty($password)) {
         $sql .= "password = ?, ";
@@ -122,7 +110,6 @@ function updateUserInfo($current_username, $new_username, $email, $phone, $passw
                         <p>Current Password: <input type="password" name="current_password" required></p>
                         <p>New Username: <input type="text" name="new_username" value="<?= htmlspecialchars($_SESSION['username']) ?>"></p>
                         <p>Email: <input type="text" name="email"></p>
-                        <p>Phone: <input type="text" name="phone"></p>
                         <p>New Password: <input type="password" name="password"></p>
                     </div>
                     <input type="submit" value="Update Information" class="button">

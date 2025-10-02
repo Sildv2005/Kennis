@@ -13,7 +13,7 @@ if (!isset($_SESSION['user_logged_in']) || !$_SESSION['user_logged_in']) {
 
 // Fetch user details and MFA status
 $userId = $_SESSION['user_id'] ?? 0;
-$stmt = $conn->prepare("SELECT username, email, phone, mfa_secret, `role` FROM user_info WHERE id = ?");
+$stmt = $conn->prepare("SELECT username, email, mfa_secret, `role` FROM user_info WHERE id = ?");
 $stmt->bind_param('i', $userId);
 $stmt->execute();
 $result = $stmt->get_result();
@@ -57,11 +57,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['remove_mfa']) && !empt
             <div class="padding">
                 <h1>User Profile</h1>
                 <div>
-                    <a>Welcome, <?= htmlspecialchars($user['username']) ?></a><br><br>
-                    <a>Email: <?= htmlspecialchars($user['email']) ?></a><br><br>
-                    <a>Phone: <?= htmlspecialchars($user['phone']) ?> </a><br><br>
-                    <a>Role: <?= htmlspecialchars($user['role']) ?> </a><br><br>
-                </div>
+                <a>Welcome, <?= htmlspecialchars($user['username']) ?></a><br><br>
+                <a>Email: <?= htmlspecialchars($user['email']) ?></a><br><br>
+                <a>Role: <?= htmlspecialchars($user['role']) ?> </a><br><br>
+            </div>
 
                 <?php if (empty($user['mfa_secret'])): ?>
                     <!-- No MFA setup, provide setup button -->

@@ -1,5 +1,4 @@
-Title: Update setup_mfa.php
+Title: Remove phone
 
 Changes:
-- Changed to only push the mfa code to the database and session once it's been verified
-- Added the code for display on the page
+- Removed phone as it is not needed and adds problems
