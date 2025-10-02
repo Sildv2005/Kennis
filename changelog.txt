@@ -1,5 +1,5 @@
-Title: Reversed (div) background + added margin
+Title: Update setup_mfa.php
 
 Changes:
-- Reversed div color and background color, then changed background color to an extremely light grey
-- Added margin to make fields look better
+- Changed to only push the mfa code to the database and session once it's been verified
+- Added the code for display on the page
