@@ -86,7 +86,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['login'])) {
                 <?php endif; ?>
                 <form method="post">
                     <div class="center_right">
-                        Username/Email/Phone: <input type="text" name="login" required><br><br>
+                        Username/Email: <input type="text" name="login" required><br><br>
                         Password: <input type="password" name="password" required><br><br>
                         MFA Code (if applicable): <input type="text" name="mfa_code"><br><br>
                     </div>

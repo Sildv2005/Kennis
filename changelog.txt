@@ -1,4 +1,4 @@
-Title: Remove phone
+Title: Update login.php
 
 Changes:
-- Removed phone as it is not needed and adds problems
+- Removed phone from login text field
