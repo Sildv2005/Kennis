@@ -1,4 +1,4 @@
-Title: Update login.php
+Title: Fix home link
 
 Changes:
-- Removed phone from login text field
+- Changed home link to a button and gave it the same css as a link
