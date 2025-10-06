@@ -179,35 +179,58 @@ if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['update_roles']) && $isA
     </section>
     <?php endif; ?>
 
-    <?php if($isAdmin): ?>
-    <section id="users" class="card">
-      <h3>Leraren beheren</h3>
-      <form method="post">
-        <table class="table">
-          <thead><tr><th>Naam</th><th>Email</th><th>Rol</th><th>Actie</th></tr></thead>
-          <tbody>
-            <?php
-            $res = $mysqli->query("SELECT id, username, email, role FROM user_info ORDER BY username");
-            while($u = $res->fetch_assoc()): ?>
-              <tr>
-                <td><?=htmlspecialchars($u['username'])?></td>
-                <td><?=htmlspecialchars($u['email'])?></td>
-                <td><?=htmlspecialchars($u['role'])?></td>
-                <td>
-                  <select name="role[<?=$u['id']?>]">
-                    <option value="leerling" <?=$u['role']=='leerling'?'selected':''?>>Leerling</option>
-                    <option value="leraar" <?=$u['role']=='leraar'?'selected':''?>>Leraar</option>
-                    <option value="admin" <?=$u['role']=='admin'?'selected':''?>>Admin</option>
-                  </select>
-                </td>
-              </tr>
-            <?php endwhile; ?>
-          </tbody>
-        </table>
-        <button type="submit" name="update_roles">Rollen bijwerken</button>
-      </form>
-    </section>
-    <?php endif; ?>
+<?php if($isAdmin): ?>
+<section id="users" class="card">
+  <h3>Leraren beheren</h3>
+  <?php
+    // Paginering instellingen
+    $usersPerPage = 10;
+    $pageUsers = isset($_GET['page_users']) ? max(1, intval($_GET['page_users'])) : 1;
+    $offsetUsers = ($pageUsers - 1) * $usersPerPage;
+
+    // Totaal aantal gebruikers tellen
+    $totalUsersRes = $mysqli->query("SELECT COUNT(*) AS total FROM user_info");
+    $totalUsers = $totalUsersRes->fetch_assoc()['total'];
+    $totalPagesUsers = ceil($totalUsers / $usersPerPage);
+
+    // Gebruikers ophalen met LIMIT
+    $res = $mysqli->query("SELECT id, username, email, role FROM user_info ORDER BY username LIMIT $usersPerPage OFFSET $offsetUsers");
+  ?>
+
+  <form method="post">
+    <table class="table">
+      <thead>
+        <tr><th>Naam</th><th>Email</th><th>Rol</th><th>Actie</th></tr>
+      </thead>
+      <tbody>
+        <?php while($u = $res->fetch_assoc()): ?>
+          <tr>
+            <td><?=htmlspecialchars($u['username'])?></td>
+            <td><?=htmlspecialchars($u['email'])?></td>
+            <td><?=htmlspecialchars($u['role'])?></td>
+            <td>
+              <select name="role[<?=$u['id']?>]">
+                <option value="leerling" <?=$u['role']=='leerling'?'selected':''?>>Leerling</option>
+                <option value="leraar" <?=$u['role']=='leraar'?'selected':''?>>Leraar</option>
+                <option value="admin" <?=$u['role']=='admin'?'selected':''?>>Admin</option>
+              </select>
+            </td>
+          </tr>
+        <?php endwhile; ?>
+      </tbody>
+    </table>
+    <button type="submit" name="update_roles">Rollen bijwerken</button>
+  </form>
+
+  <!-- Paginering -->
+  <div class="pagination">
+    <?php for($i=1;$i<=$totalPagesUsers;$i++): ?>
+      <a href="?page_users=<?=$i?>#users" class="<?= $i==$pageUsers ? 'active' : '' ?>"><?=$i?></a>
+    <?php endfor; ?>
+  </div>
+</section>
+<?php endif; ?>
+
   </main>
 </div>
 <script src="script_cms.js"></script>
