@@ -76,7 +76,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['remove_mfa']) && !empt
 
                 <div>
                     <a class="button" href='modify_information.php'>Modify Information</a>
-                    <a class="button" href="/cms_Jesse/">CMS</a>
+                    <a class="button" href="../cms_Jesse/">CMS</a>
                 </div>
                 <p><a href="logout.php">Logout</a></p>
             </div>

@@ -1,20 +1,14 @@
 <?php
 require 'db_connectie.php';
-
 session_start();
 
-// Fetch role from database
+// Rol ophalen van de ingelogde gebruiker
 if (isset($_SESSION['email'])) {
     $stmt = $mysqli->prepare("SELECT role FROM user_info WHERE email = ?");
     $stmt->bind_param("s", $_SESSION['email']);
     $stmt->execute();
     $result = $stmt->get_result();
-    if ($result->num_rows > 0) {
-        $user = $result->fetch_assoc();
-        $role = $user['role'];
-    } else {
-        $role = 'guest';
-    }
+    $role = $result->num_rows > 0 ? $result->fetch_assoc()['role'] : 'guest';
 } else {
     $role = 'guest';
 }
@@ -23,13 +17,11 @@ $isAdmin = ($role === 'admin');
 $isLeraar = ($role === 'leraar');
 $isLeerling = ($role === 'leerling');
 
-//echo $role;
-
 $perPage = 10; 
 $page = isset($_GET['page']) ? max(1, intval($_GET['page'])) : 1;
 $offset = ($page - 1) * $perPage;
 
-// Vraag verwijderen
+// Verwijderen van vragen
 if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['delete_questions'])) {
     $ids = $_POST['qids'] ?? [];
     if ($ids) {
@@ -55,7 +47,7 @@ $totalQuestionsRes = $mysqli->query("SELECT COUNT(*) as total FROM questions");
 $totalQuestions = $totalQuestionsRes->fetch_assoc()['total'];
 $totalPages = ceil($totalQuestions / $perPage);
 
-// Vragen ophalen met LIMIT en OFFSET
+// Vragen ophalen met paginering
 $qsql = "SELECT q.id,q.question_text,c.name as category 
          FROM questions q 
          LEFT JOIN categories c ON q.category_id=c.id 
@@ -70,16 +62,44 @@ while($row=$res->fetch_assoc()) {
     $antwoorden[$row['question_id']][]=$row;
 }
 
-
+// Rollen bijwerken + e-mail versturen
 if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['update_roles']) && $isAdmin) {
-    foreach ($_POST['role'] as $uid=>$role) {
-        $stmt = $mysqli->prepare("UPDATE user_info SET role=? WHERE id=?");
-        $stmt->bind_param("si", $role, $uid);
+    foreach ($_POST['role'] as $uid => $newRole) {
+        // Huidige rol ophalen
+        $stmt = $mysqli->prepare("SELECT username, email, role FROM user_info WHERE id=?");
+        $stmt->bind_param("i", $uid);
         $stmt->execute();
-    }
-    $msg="Gebruikersrollen bijgewerkt.";
-}
+        $result = $stmt->get_result();
+        $user = $result->fetch_assoc();
 
+        if ($user && $user['role'] !== $newRole) {
+            // Rol bijwerken
+            $update = $mysqli->prepare("UPDATE user_info SET role=? WHERE id=?");
+            $update->bind_param("si", $newRole, $uid);
+            $update->execute();
+
+            // E-mail sturen
+            $to = $user['email'];
+            $subject = "Jouw gebruikersrol is gewijzigd";
+            $message = "
+Hallo {$user['username']},
+
+Je gebruikersrol in het Kennisquiz CMS is gewijzigd naar: {$newRole}.
+
+Dit betekent dat je mogelijk nieuwe functies tot je beschikking hebt in het systeem.
+Log opnieuw in om de wijzigingen te bekijken.
+
+Met vriendelijke groet,  
+Het Kennisquiz-team
+";
+            $headers = "From: noreply@kennisquiz.nl\r\n";
+            $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
+
+            mail($to, $subject, $message, $headers);
+        }
+    }
+    $msg = "Gebruikersrollen bijgewerkt en mails verzonden naar betrokken gebruikers.";
+}
 ?>
 <!doctype html>
 <html lang="nl">
@@ -141,10 +161,9 @@ if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['update_roles']) && $isA
         </div>
       <?php endforeach; ?>
 
-      <!-- Paginering -->
       <div class="pagination">
         <?php for($i=1;$i<=$totalPages;$i++): ?>
-          <a href="?page=<?=$i?>" class="<?= $i==$page?'active':''?>"><?=$i?></a>
+          <a href="?page=<?=$i?>#view" class="<?= $i==$page?'active':''?>"><?=$i?></a>
         <?php endfor; ?>
       </div>
     </section>
@@ -170,67 +189,59 @@ if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['update_roles']) && $isA
         <button name="delete_questions">Verwijder geselecteerde</button>
       </form>
 
-      <!-- Paginering -->
       <div class="pagination">
         <?php for($i=1;$i<=$totalPages;$i++): ?>
-          <a href="?page=<?=$i?>" class="<?= $i==$page ? 'active' : '' ?>"><?=$i?></a>
+          <a href="?page=<?=$i?>#delete" class="<?= $i==$page?'active':''?>"><?=$i?></a>
         <?php endfor; ?>
       </div>
     </section>
     <?php endif; ?>
 
-<?php if($isAdmin): ?>
-<section id="users" class="card">
-  <h3>Leraren beheren</h3>
-  <?php
-    // Paginering instellingen
-    $usersPerPage = 10;
-    $pageUsers = isset($_GET['page_users']) ? max(1, intval($_GET['page_users'])) : 1;
-    $offsetUsers = ($pageUsers - 1) * $usersPerPage;
+    <?php if($isAdmin): ?>
+    <section id="users" class="card">
+      <h3>Leraren beheren</h3>
+      <?php
+        $usersPerPage = 10;
+        $pageUsers = isset($_GET['page_users']) ? max(1, intval($_GET['page_users'])) : 1;
+        $offsetUsers = ($pageUsers - 1) * $usersPerPage;
 
-    // Totaal aantal gebruikers tellen
-    $totalUsersRes = $mysqli->query("SELECT COUNT(*) AS total FROM user_info");
-    $totalUsers = $totalUsersRes->fetch_assoc()['total'];
-    $totalPagesUsers = ceil($totalUsers / $usersPerPage);
+        $totalUsersRes = $mysqli->query("SELECT COUNT(*) AS total FROM user_info");
+        $totalUsers = $totalUsersRes->fetch_assoc()['total'];
+        $totalPagesUsers = ceil($totalUsers / $usersPerPage);
 
-    // Gebruikers ophalen met LIMIT
-    $res = $mysqli->query("SELECT id, username, email, role FROM user_info ORDER BY username LIMIT $usersPerPage OFFSET $offsetUsers");
-  ?>
+        $res = $mysqli->query("SELECT id, username, email, role FROM user_info ORDER BY username LIMIT $usersPerPage OFFSET $offsetUsers");
+      ?>
 
-  <form method="post">
-    <table class="table">
-      <thead>
-        <tr><th>Naam</th><th>Email</th><th>Rol</th><th>Actie</th></tr>
-      </thead>
-      <tbody>
-        <?php while($u = $res->fetch_assoc()): ?>
-          <tr>
-            <td><?=htmlspecialchars($u['username'])?></td>
-            <td><?=htmlspecialchars($u['email'])?></td>
-            <td><?=htmlspecialchars($u['role'])?></td>
-            <td>
-              <select name="role[<?=$u['id']?>]">
-                <option value="leerling" <?=$u['role']=='leerling'?'selected':''?>>Leerling</option>
-                <option value="leraar" <?=$u['role']=='leraar'?'selected':''?>>Leraar</option>
-                <option value="admin" <?=$u['role']=='admin'?'selected':''?>>Admin</option>
-              </select>
-            </td>
-          </tr>
-        <?php endwhile; ?>
-      </tbody>
-    </table>
-    <button type="submit" name="update_roles">Rollen bijwerken</button>
-  </form>
+      <form method="post">
+        <table class="table">
+          <thead><tr><th>Naam</th><th>Email</th><th>Rol</th><th>Actie</th></tr></thead>
+          <tbody>
+            <?php while($u = $res->fetch_assoc()): ?>
+              <tr>
+                <td><?=htmlspecialchars($u['username'])?></td>
+                <td><?=htmlspecialchars($u['email'])?></td>
+                <td><?=htmlspecialchars($u['role'])?></td>
+                <td>
+                  <select name="role[<?=$u['id']?>]">
+                    <option value="leerling" <?=$u['role']=='leerling'?'selected':''?>>Leerling</option>
+                    <option value="leraar" <?=$u['role']=='leraar'?'selected':''?>>Leraar</option>
+                    <option value="admin" <?=$u['role']=='admin'?'selected':''?>>Admin</option>
+                  </select>
+                </td>
+              </tr>
+            <?php endwhile; ?>
+          </tbody>
+        </table>
+        <button type="submit" name="update_roles">Rollen bijwerken</button>
+      </form>
 
-  <!-- Paginering -->
-  <div class="pagination">
-    <?php for($i=1;$i<=$totalPagesUsers;$i++): ?>
-      <a href="?page_users=<?=$i?>#users" class="<?= $i==$pageUsers ? 'active' : '' ?>"><?=$i?></a>
-    <?php endfor; ?>
-  </div>
-</section>
-<?php endif; ?>
-
+      <div class="pagination">
+        <?php for($i=1;$i<=$totalPagesUsers;$i++): ?>
+          <a href="?page_users=<?=$i?>#users" class="<?= $i==$pageUsers ? 'active' : '' ?>"><?=$i?></a>
+        <?php endfor; ?>
+      </div>
+    </section>
+    <?php endif; ?>
   </main>
 </div>
 <script src="script_cms.js"></script>
