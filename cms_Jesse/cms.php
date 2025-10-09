@@ -1,5 +1,8 @@
 <?php
 require 'db_connectie.php';
+require '../login_systeem/vendor/autoload.php';
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
 session_start();
 
 // Rol ophalen van de ingelogde gebruiker
@@ -63,7 +66,7 @@ while($row=$res->fetch_assoc()) {
 }
 
 // Rollen bijwerken + e-mail versturen
-if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['update_roles']) && $isAdmin) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_roles']) && $isAdmin) {
     foreach ($_POST['role'] as $uid => $newRole) {
         // Huidige rol ophalen
         $stmt = $mysqli->prepare("SELECT username, email, role FROM user_info WHERE id=?");
@@ -78,24 +81,37 @@ if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['update_roles']) && $isA
             $update->bind_param("si", $newRole, $uid);
             $update->execute();
 
-            // E-mail sturen
-            $to = $user['email'];
-            $subject = "Jouw gebruikersrol is gewijzigd";
-            $message = "
-Hallo {$user['username']},
+            // E-mail via PHPMailer (same setup as password recovery)
+            $mail = new PHPMailer(true);
+            try {
+                $mail->isSMTP();
+                $mail->Host = 'smtp.gmail.com';
+                $mail->SMTPAuth = true;
+                $mail->Username = 'julianmensink25@gmail.com';
+                $mail->Password = "czbv txac pkxj eazg";
+                $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+                $mail->Port = 587;
 
-Je gebruikersrol in het Kennisquiz CMS is gewijzigd naar: {$newRole}.
+                // Recipients
+                $mail->setFrom('julianmensink25@gmail.com', 'Kennisquiz CMS');
+                $mail->addAddress($user['email'], $user['username']);
 
-Dit betekent dat je mogelijk nieuwe functies tot je beschikking hebt in het systeem.
-Log opnieuw in om de wijzigingen te bekijken.
+                // Mail content
+                $mail->isHTML(true);
+                $mail->Subject = 'Jouw gebruikersrol is gewijzigd';
+                $mail->Body = "
+                    <p>Hallo <strong>{$user['username']}</strong>,</p>
+                    <p>Je gebruikersrol in het Kennisquiz CMS is gewijzigd naar: <strong>{$newRole}</strong>.</p>
+                    <p>Dit betekent dat je mogelijk nieuwe functies tot je beschikking hebt in het systeem.<br>
+                    Log opnieuw in om de wijzigingen te bekijken.</p>
+                    <p>Met vriendelijke groet,<br>Het Kennisquiz-team</p>
+                ";
+                $mail->AltBody = "Hallo {$user['username']},\n\nJe gebruikersrol in het Kennisquiz CMS is gewijzigd naar: {$newRole}.\n\nLog opnieuw in om de wijzigingen te bekijken.\n\nMet vriendelijke groet,\nHet Kennisquiz-team";
 
-Met vriendelijke groet,  
-Het Kennisquiz-team
-";
-            $headers = "From: noreply@kennisquiz.nl\r\n";
-            $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
-
-            mail($to, $subject, $message, $headers);
+                $mail->send();
+            } catch (Exception $e) {
+                error_log("Fout bij verzenden naar {$user['email']}: {$mail->ErrorInfo}");
+            }
         }
     }
     $msg = "Gebruikersrollen bijgewerkt en mails verzonden naar betrokken gebruikers.";

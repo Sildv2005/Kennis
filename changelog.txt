@@ -1,4 +1,5 @@
-Title: Fix home link
+Title: Fix mailing
 
 Changes:
-- Changed home link to a button and gave it the same css as a link
+- Changed cms_Jesse/cms.php to use phpmailer
+- Added phpmailer to conposer.json

@@ -2,7 +2,8 @@
     "name": "login_systeem/main",
     "require": {
         "twig/twig": "^3.5",
-        "robthree/twofactorauth": "^2.0"
+        "robthree/twofactorauth": "^2.0",
+        "phpmailer/phpmailer": "^6.11"
     }
 
 }
