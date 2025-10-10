@@ -60,7 +60,7 @@ async function renderQuestionLog() {
       <div class="answer">
         A: ${q.answer} — 
         <span class="${q.correct ? 'correct' : 'incorrect'}">
-          ${q.correct ? 'Correct' : 'Wrong'}
+          ${q.correct ? 'Correct' : 'Incorrect'}
         </span>
       </div>
     `;
