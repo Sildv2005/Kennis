@@ -2,113 +2,40 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>kennisquiz</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-    body, html {
-      height: 100%;
-      width: 100%;
-      font-family: sans-serif;
-    }
-    .navbar {
-      display: flex;
-      justify-content: right;
-      align-items: center;
-      width: 100%;
-      height: 10%;
-      background-color: red;
-    }
-    button {
-      padding: 10px;
-      margin: 10px;
-    }
-    .container {
-      padding: 10px;
-      display: flex;
-      height: 100%;
-      min-height: 300px
-    }
-    .container, .left {
-      gap: 10px;
-    }
-    .left {
-      display: flex;
-      width: 50%;
-      flex-direction: column;
-    }
-    .box {
-      padding: 10px;
-      height: 100%;
-      width: 100%;
-    }
-    .right {
-      width: 50%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-    
-    @media (max-width: 768px) {
-      .container {
-        flex-direction: column;
-      }
-      .left {
-        display: flex;
-        height: 66%;
-        width: 100%;
-        height: fit-content;
-      }
-      .box {
-        width: 100%;
-        height: 33%;
-        min-height: 250px;
-      }
-    }
-
-    @media (min-width: 1400px) {
-      .container {
-        flex-direction: row;
-        min-height: 500px;
-      }
-      .left {
-        display: flex;
-        flex-direction: row;
-        width: 66.66vw;
-        height: 100%;
-      }
-      .box {
-        width: 33.33vw;
-      }
-    }
-  </style>
+  <title>Kennisquiz</title>
+  <link rel="stylesheet" href="home_style.css" />
 </head>
 <body>
   <div class="navbar">
-    <button>
-      cms
-    </button>
-    <button>
-      logout
-    </button>
+    <img class="logo" src="cms_Jesse/LOGO_SCB.jpg" alt="logo">
+    <div class="nav-buttons">
+      <button onclick="window.location.href='cms_Jesse/cms.php'">cms</button>
+      <button onclick="window.location.href='login_systeem/logout.php'">logout</button>
+    </div>
   </div>
+
   <div class="container">
     <div class="left">
-      <div class="box" style="background-color: #dadada;">
-        Left Top
+      <div class="box" id="leaderboard-box">
+        <div class="leaderboard">
+          <h2>Leaderboard</h2>
+          <div id="leaderboard-list"></div>
+        </div>
       </div>
-      <div class="box" style="background-color: #dadada;">
-        Left Bottom
+
+      <div class="box" id="question-log-box">
+        <div class="question-log">
+          <h2>Vragen Log</h2>
+          <div id="question-log-list"></div>
+        </div>
       </div>
     </div>
-    <div class="right box" style="background-color: #dadada;">
-      <button href="quiz.php">
-        quiz
-      </button>
+
+    <div class="right box">
+      <button class="play_button" onclick="window.location.href='quiz.php'">quiz</button>
     </div>
   </div>
+
+  <script src="home_script.js"></script>
 </body>
 </html>

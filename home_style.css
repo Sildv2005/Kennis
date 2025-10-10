@@ -1,0 +1,177 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body, html {
+  height: 100%;
+  width: 100%;
+  font-family: sans-serif;
+  background-color: #f7f7f8;
+}
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 10%;
+  background-color: #E72B76;
+  padding: 0 20px;
+}
+
+button {
+  background: #f7f7f8;
+  color: #000;
+  padding: 8px 12px;
+  margin: 10px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.nav-buttons {
+  display: flex;
+  align-items: center;
+}
+
+.play_button {
+  font-size: xx-large;
+  padding: 16px 24px;
+  background: #E72B76;
+  color: #fff;
+}
+
+.container {
+  padding: 10px;
+  display: flex;
+  height: 90%;
+  min-height: 300px;
+  gap: 10px;
+}
+
+.left {
+  display: flex;
+  width: 50%;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.box {
+  padding: 10px;
+  height: 100%;
+  width: 100%;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 0 5px rgba(0,0,0,0.1);
+  overflow: hidden;
+}
+
+.right {
+  width: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.leaderboard, .question-log {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.leaderboard h2, .question-log h2 {
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.leaderboard-item, .question-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background-color: white;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+}
+
+.leaderboard-item:nth-child(odd),
+.question-item:nth-child(odd) {
+  background-color: #f9f9f9;
+}
+
+.rank {
+  font-weight: bold;
+  color: #555;
+}
+
+.name {
+  flex: 1;
+  text-align: left;
+  margin-left: 10px;
+}
+
+.score {
+  font-weight: bold;
+  color: #333;
+}
+
+.question-item {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.question-text {
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.answer {
+  margin-left: 10px;
+}
+
+.correct {
+  color: green;
+  font-weight: bold;
+}
+
+.incorrect {
+  color: red;
+  font-weight: bold;
+}
+
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column;
+  }
+  .left {
+    width: 100%;
+  }
+  .box {
+    width: 100%;
+    min-height: 250px;
+  }
+}
+
+@media (min-width: 1400px) {
+  .container {
+    flex-direction: row;
+    min-height: 500px;
+  }
+  .left {
+    flex-direction: row;
+    width: 66.66vw;
+    height: 100%;
+  }
+  .box {
+    width: 33.33vw;
+  }
+}
