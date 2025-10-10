@@ -29,9 +29,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $_SESSION['username'] = $username;
                 $_SESSION['user_id'] = $stmt->insert_id; // Assumes AUTO_INCREMENT on the ID field
                 if ($registerWithMfa) {
-                    header("Location: setup_mfa.php");
+                    header("Location: /login_systeem/setup_mfa.php");
                 } else {
-                    header("Location: profile.php");
+                    header("Location: /login_systeem/profile.php");
                 }
                 exit();
             } else {
@@ -65,7 +65,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         <input type="submit" name="register_with_mfa" value="Register with MFA" class="button">
                     </div>
                 </form>
-                <p>Already have an account? <a href="login.php">Login here</a>.</p>
+                <p>Already have an account? <a href="/login_systeem/login.php">Login here</a>.</p>
             </div>
         </div>
     </div>

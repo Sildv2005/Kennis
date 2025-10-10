@@ -133,7 +133,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_roles']) && $i
     </div>
 
     <nav class="nav">
-      <button class="nav-link-btn" onclick="window.location.href='../home.html'">Home</button>
+      <button class="nav-link-btn" onclick="window.location.href='../home.php'">Home</button>
       <?php if($isAdmin || $isLeraar): ?>
         <a href="#import">XML Import</a>
         <a href="#view">Vragen inzien</a>

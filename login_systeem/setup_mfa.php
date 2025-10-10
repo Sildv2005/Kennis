@@ -53,7 +53,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && !empty($verificationCode) && !empty(
             echo "Error preparing statement: " . $conn->error;
         }
         $_SESSION['mfa_secret'] = $postedSecret;  // Store in session
-        header("Location: profile.php"); // Redirect to profile page on successful verification
+        header("Location: /login_systeem/profile.php"); // Redirect to profile page on successful verification
         exit;
     } else {
         // Verification failed
@@ -88,7 +88,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && !empty($verificationCode) && !empty(
                     </form>
                 <?php endif; ?>
 
-                <p><a href="logout.php">Logout</a></p>
+                <p><a href="/login_systeem/logout.php">Logout</a></p>
             </div>
         </div>
     </div>

@@ -3,7 +3,7 @@ require 'connect.php';
 session_start();
 
 if (!isset($_SESSION['user_logged_in']) || $_SESSION['user_logged_in'] !== true) {
-    header('Location: login.php'); // RedireRedirect if not logged in
+    header('Location: /login_systeem/login.php'); // RedireRedirect if not logged in
     exit();
 }
 
@@ -45,7 +45,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     if ($update_successful) {
                         $_SESSION['username'] = $new_username ?: $_SESSION['username']; // Update session username if changed
                         $message = 'Information updated successfully.';
-                        header("Location: profile.php");
+                        header("Location: /login_systeem/profile.php");
                         exit();
                     } else {
                         $message = 'No changes were made.';
@@ -114,7 +114,7 @@ function updateUserInfo($current_username, $new_username, $email, $password) {
                     </div>
                     <input type="submit" value="Update Information" class="button">
                 </form>
-                <p><a href="profile.php">Profile</a></p>
+                <p><a href="/login_systeem/profile.php">Profile</a></p>
                 <div><?= htmlspecialchars($message) ?></div>
             </div>
         </div>

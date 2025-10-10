@@ -48,6 +48,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['remove_mfa']) && !empt
 <head>
     <meta charset="UTF-8">
     <title>User Profile</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -64,7 +65,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['remove_mfa']) && !empt
 
                 <?php if (empty($user['mfa_secret'])): ?>
                     <!-- No MFA setup, provide setup button -->
-                    <p><a class="button" href="setup_mfa.php">Setup Multi-factor Authentication</a></p>
+                    <p><a class="button" href="/login_systeem/setup_mfa.php">Setup Multi-factor Authentication</a></p>
                 <?php else: ?>
                     <!-- MFA is set up, provide removal form -->
                     <form method="post">
@@ -75,10 +76,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['remove_mfa']) && !empt
                 <?php endif; ?>
 
                 <div>
-                    <a class="button" href='modify_information.php'>Modify Information</a>
+                    <a class="button" href='/login_systeem/modify_information.php'>Modify Information</a>
                     <a class="button" href="../cms_Jesse/">CMS</a>
+                    <a class="button" href="../home.php">Home</a>
                 </div>
-                <p><a href="logout.php">Logout</a></p>
+                <p><a href="/login_systeem/logout.php">Logout</a></p>
             </div>
         </div>
     </div>

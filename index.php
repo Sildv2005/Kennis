@@ -141,7 +141,7 @@ header .home-link:hover {
 <body>
 
 <header>
-  <a href="home.html" class="home-link">Home</a>
+  <a href="home.php" class="home-link">Home</a>
 </header>
 
 

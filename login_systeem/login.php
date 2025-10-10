@@ -40,7 +40,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['login'])) {
                         $_SESSION['user_id'] = $user['id'];
                         $_SESSION['role'] = $user['role'];
                         session_regenerate_id(true);
-                        header("Location: profile.php");
+                        header("Location: /login_systeem/profile.php");
                         exit();
                     }
                 } else {
@@ -52,7 +52,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['login'])) {
                 $_SESSION['user_id'] = $user['id'];
 		$_SESSION['email'] = $user['email'];
                 session_regenerate_id(true);
-                header("Location: profile.php");
+                header("Location: /login_systeem/profile.php");
                 exit();
             }
         } else {
@@ -92,7 +92,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['login'])) {
                     </div>
                     <input type="submit" value="Login" class="button">
                 </form>
-                <p>Don't have an account? <a href="register.php">Register here</a></p>
+                <p>Don't have an account? <a href="/login_systeem/register.php">Register here</a></p>
             </div>
         </div>
     </div>

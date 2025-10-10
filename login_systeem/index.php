@@ -1,8 +1,11 @@
 <?php
 session_start();
 if (!isset($_SESSION['user_logged_in']) || $_SESSION['user_logged_in'] !== true) {
-    header('Location: login.php'); // Redirect to login page if not logged in
+    header('Location: /login_systeem/login.php'); // Redirect to login page if not logged in
     exit();
+}
+else {
+    header('Location: /login_systeem/profile.php');
 }
 ?>
 <!DOCTYPE html>
@@ -15,7 +18,7 @@ if (!isset($_SESSION['user_logged_in']) || $_SESSION['user_logged_in'] !== true)
 <body>
     <div class="container">
         Welcome to the Home Page! <br>
-        Go to your <a href='profile.php'>Profile</a>
+        Go to your <a href='/login_systeem/profile.php'>Profile</a>
     </div>
 </body>
 </html>

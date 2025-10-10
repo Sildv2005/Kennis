@@ -1,5 +1,8 @@
-Title: Fix mailing
+Title: Fix link references + other small fixes
 
 Changes:
-- Changed cms_Jesse/cms.php to use phpmailer
-- Added phpmailer to conposer.json
+- Moved home to html and added else which redirects to /login_systeem/login.php if not logged in
+- Changed all redirects to login, register, etc to go to /login_systeem/ to avoid 404
+- Added else to index in login_systeem which redirect to profile if logged in
+- Added button to home on profile
+- Removed test_connection as not needed
